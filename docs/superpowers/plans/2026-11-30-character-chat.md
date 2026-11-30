@@ -200,7 +200,7 @@ required_any: []          # 응답에 하나 이상 나타나야 하는 말투 �
 ```
 
 - [x] **Step 1 (도구):** `questionnaire.md`에 질문 12개를 쓴다: 이름·나이·직업, 사용자와의 관계, 첫 만남 상황, 성격 세 단어와 그 반대 면, 호칭, 반말/존댓말, 문장 길이, 입버릇 3개, 절대 하지 않는 말 3개, 화났을 때와 기쁠 때의 차이, 비밀 하나, 세계관에서 가능한 일과 불가능한 일.
-- [ ] **Step 2 (지원자):** 질문지에 직접 답한다. 30분.
+- [x] **Step 2 (지원자):** (17:39 답 12개 채워짐. 질문지 머리말대로 지원자가 후보 3개 중 "시나리오 팀 선배" 안을 고르고 도구가 초안을 채운 것: 지원자가 소리 내어 읽고 고치는 검토는 남아 있음) 질문지에 직접 답한다. 30분.
 - [ ] **Step 3 (도구 + 지원자):** 답을 `bible.md`(프로필, 성격, 말투 규칙, 세계관, 감정 규칙, 금지 사항, 첫 메시지, 예시 대화 5개)로 정리한다. 예시 대화는 지원자가 소리 내어 읽고 어색한 줄을 직접 고친다.
 - [ ] **Step 4:** `bible.md`에서 `prompts/v1.md`(시스템 프롬프트)와 `rules.yaml`을 만든다. v1은 일부러 손대지 않은 첫 버전으로 보존한다.
 - [ ] **Step 5:** 커밋 `feat: character bible and prompt v1`
@@ -248,10 +248,10 @@ def test_probe_level_must_and_must_not(): ...
 **Files:**
 - Create: `render.yaml`, `tools/wake.py`, `DEPLOYMENT.md`
 
-- [ ] **Step 1 (지원자):** Neon에 새 데이터베이스를 만들고 연결 문자열을, Render에 새 웹 서비스를 만들고 환경변수(`ANTHROPIC_API_KEY`, `DATABASE_URL`, `ACCESS_CODE`, `PROMPT_VERSION`)를 직접 입력한다. 키는 대화창에 붙여 넣지 않는다.
-- [ ] **Step 2:** (`render.yaml` 작성 완료, 16:20 공개 저장소 github.com/cannedJean/charchat 에 push 완료. Render 배포는 Step 1 대기) `render.yaml`(시작 명령 `uvicorn app.main:app --host 0.0.0.0 --port $PORT`)을 쓰고 GitHub에 올려 배포한다.
+- [x] **Step 1 (지원자):** (17:30 지원자 직접 생성: Neon `charchat` AWS Singapore 직접 연결 sslmode=require, Render Blueprint Free `https://charchat-348s.onrender.com`, 환경변수 4개 대시보드 입력, `PROMPT_VERSION=v0-placeholder`) Neon에 새 데이터베이스를 만들고 연결 문자열을, Render에 새 웹 서비스를 만들고 환경변수(`ANTHROPIC_API_KEY`, `DATABASE_URL`, `ACCESS_CODE`, `PROMPT_VERSION`)를 직접 입력한다. 키는 대화창에 붙여 넣지 않는다.
+- [x] **Step 2:** (`render.yaml` 작성 완료, 16:20 공개 저장소 github.com/cannedJean/charchat 에 push 완료, 17:30 Render Blueprint 배포. 17:45 `/api/health` 200 `db=postgresql`, `prompt_found=true`) `render.yaml`(시작 명령 `uvicorn app.main:app --host 0.0.0.0 --port $PORT`)을 쓰고 GitHub에 올려 배포한다.
 - [x] **Step 3:** (`tools/wake.py`, 테스트 2건, 로컬에서 0.4초) `python tools/wake.py <url>` → `/api/health`가 200을 줄 때까지 최대 90초 기다리고 걸린 시간을 출력한다.
-- [ ] **Step 4:** 배포본에서 휴대폰으로 대화 1턴과 표시 1건을 남기고, Neon에 행이 생겼는지 확인한다. 서비스를 재시작한 뒤에도 행이 남아 있어야 한다.
+- [x] **Step 4:** (17:30 `ui_check --label deploy` 실제 답·표시 저장·360px 넘침 0. 지원자가 Neon SQL Editor에서 재시작 뒤 `claude-check-deploy` 세션 2개·4행 유지, error 모두 비어 있음 확인. 휴대폰 대화·표시는 지원자가 직접 했고 "잘 되고 있어"까지만 보고 받음: 기종·브라우저는 기록 없음. 잠든 상태 깨우기 시간은 측정 전) 배포본에서 휴대폰으로 대화 1턴과 표시 1건을 남기고, Neon에 행이 생겼는지 확인한다. 서비스를 재시작한 뒤에도 행이 남아 있어야 한다.
 - [x] **Step 5:** 커밋 `chore: render deployment and wake script`
 
 ---
@@ -335,6 +335,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:08 | Task 9 Step 2~3 | 참고 메모 `docs/portfolio-notes.md`, 페이지 초안 `portfolio/index.html`·`print.css`(360px·1024px 넘침 0, A4 인쇄 2쪽). 실제 `data.json`은 Neon 연결 뒤 생성 |
 | 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
 | 16:20 | Task 6 Step 2 | 지원자 확인(공개, 이메일 유지) 뒤 `gh repo create charchat --public` + push. 원격 커밋 날짜·작성자 확인. Step 1(Neon·Render) 지원자 대기 |
+| 17:45 | Task 6 | Step 1·2·4 complete(위 각 Step). 목표 19:30 대비 앞섬. 17:30 배포 세션 커밋 `40a8d89`에 `.env.example` 삭제가 섞여 들어간 것을 발견해 되살림(작업 폴더에서 사라진 파일을 `git add -A`가 삭제로 올림). 출처를 확인 못 한 `claude-check-deploy` 세션 1개가 있으나 점검 이름이라 집계에서 빠짐 |
 | 16:30 | Task 3 Step 4 | 로컬 `.env` 키로 실제 호출 확인 통과(위 Step 4). 리뷰 I7(실제 호출 형식 미확인) 관문 통과: between_tools + effort low + fallbacks default 조합이 400 없이 응답. Neon·Render 생성은 별도 세션 deploy-setup에서 지원자와 진행 중 |
 
 ### Rulings
