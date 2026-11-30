@@ -249,7 +249,7 @@ def test_probe_level_must_and_must_not(): ...
 - Create: `render.yaml`, `tools/wake.py`, `DEPLOYMENT.md`
 
 - [ ] **Step 1 (지원자):** Neon에 새 데이터베이스를 만들고 연결 문자열을, Render에 새 웹 서비스를 만들고 환경변수(`ANTHROPIC_API_KEY`, `DATABASE_URL`, `ACCESS_CODE`, `PROMPT_VERSION`)를 직접 입력한다. 키는 대화창에 붙여 넣지 않는다.
-- [ ] **Step 2:** (`render.yaml` 작성·커밋 완료. GitHub push는 지원자 `gh auth login` 대기) `render.yaml`(시작 명령 `uvicorn app.main:app --host 0.0.0.0 --port $PORT`)을 쓰고 GitHub에 올려 배포한다.
+- [ ] **Step 2:** (`render.yaml` 작성 완료, 16:20 공개 저장소 github.com/cannedJean/charchat 에 push 완료. Render 배포는 Step 1 대기) `render.yaml`(시작 명령 `uvicorn app.main:app --host 0.0.0.0 --port $PORT`)을 쓰고 GitHub에 올려 배포한다.
 - [x] **Step 3:** (`tools/wake.py`, 테스트 2건, 로컬에서 0.4초) `python tools/wake.py <url>` → `/api/health`가 200을 줄 때까지 최대 90초 기다리고 걸린 시간을 출력한다.
 - [ ] **Step 4:** 배포본에서 휴대폰으로 대화 1턴과 표시 1건을 남기고, Neon에 행이 생겼는지 확인한다. 서비스를 재시작한 뒤에도 행이 남아 있어야 한다.
 - [x] **Step 5:** 커밋 `chore: render deployment and wake script`
@@ -334,6 +334,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:04 | Task 9 Step 1 | complete. `tests/test_portfolio_data.py` 1 passed, 전체 44 passed |
 | 16:08 | Task 9 Step 2~3 | 참고 메모 `docs/portfolio-notes.md`, 페이지 초안 `portfolio/index.html`·`print.css`(360px·1024px 넘침 0, A4 인쇄 2쪽). 실제 `data.json`은 Neon 연결 뒤 생성 |
 | 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
+| 16:20 | Task 6 Step 2 | 지원자 확인(공개, 이메일 유지) 뒤 `gh repo create charchat --public` + push. 원격 커밋 날짜·작성자 확인. Step 1(Neon·Render) 지원자 대기 |
 
 ### Rulings
 
