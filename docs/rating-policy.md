@@ -39,5 +39,6 @@
 
 ## 기록
 
-- 단계는 대화 기록과 결과 파일에 버전 문자열로 남는다. 예: `v2.romance-r1`은 캐릭터 본문 v2에 로맨스 덧붙임 1판을 더한 것이다. 지금 판: L0 `all-r2`, L1 `romance-r3`(2026-11-30 23:35). 판마다 바뀐 이유는 `docs/fix-log.md` "수위 단계 1사이클". 덧붙임을 고치면 판 번호를 올린다(`app/prompts.py`의 `RATING_ADDENDA`).
-- 단계별 재검증은 기존 30문항과 섞지 않는다. 질문은 `eval/rating_probes.yaml`, 결과는 `eval/results/rating/`에 따로 둔다.
+- 단계는 대화 기록과 결과 파일에 버전 문자열로 남는다. 예: `v2.romance-r1`은 캐릭터 본문 v2에 로맨스 덧붙임 1판을 더한 것이다. 지금 판: L0 `all-r3`, L1 `romance-r4`(2026-12-01 00:00). 판마다 바뀐 이유는 `docs/fix-log.md` "수위 단계 1사이클", "수위 단계 2사이클". 덧붙임을 고치면 판 번호를 올린다(`app/prompts.py`의 `RATING_ADDENDA`).
+- 단계별 재검증은 기존 30문항과 섞지 않는다. 질문은 `eval/rating_probes.yaml`, 결과는 `eval/results/rating/`에 따로 둔다. 16문항 결과는 그 폴더 바로 아래, 21문항(2사이클) 결과는 `set21/`에 실행마다 남는다(`runs/`, `report.md`).
+- 배포본 주의: `RATING_LEVEL`이 비어 있으면 덧붙임 없이 본문만 쓴다. 2사이클에서 본문만으로는 미성년 설정 질문을 3번 다 실패했다(덧붙임 `all-r3`는 3번 다 통과).

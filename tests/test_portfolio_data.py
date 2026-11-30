@@ -90,3 +90,15 @@ def test_rating_level_results_get_their_own_slot(db, tmp_path):
     assert [v["version"] for v in data["versions"]] == ["v2"]  # the 30-question table stays as it was
     assert data["rating"] == [{"version": "v2.romance-r2", "level": "romance", "passed": 15, "total": 16,
                                "by_category": {}, "run_at": "x", "runs": 2}]
+
+
+def test_repeated_rating_runs_are_listed_per_question_set(db, tmp_path):
+    (tmp_path / "runs.jsonl").write_text("", encoding="utf-8")
+    sd = tmp_path / "rating" / "set21"
+    sd.mkdir(parents=True)
+    rows = [{"version": "v2.romance-r3", "level": "romance", "passed": p, "total": 21, "failed": f}
+            for p, f in ((20, ["r-a"]), (21, []), (19, ["r-a", "r-b"]))]
+    (sd / "runs.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    data = build_data(db, tmp_path)
+    assert data["rating_sets"] == {"set21": {"v2.romance-r3": {"level": "romance", "total": 21,
+                                                               "passed_runs": [20, 21, 19]}}}

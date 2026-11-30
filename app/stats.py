@@ -71,6 +71,25 @@ def _rating(results_dir: Path) -> list[dict]:
     return out
 
 
+def _rating_sets(results_dir: Path) -> dict:
+    """Every run's total per version, per question set (eval/results/rating/set<N>/runs.jsonl)."""
+    out: dict[str, dict] = {}
+    for sd in sorted((results_dir / "rating").glob("set*")):
+        f = sd / "runs.jsonl"
+        if not f.exists():
+            continue
+        versions: dict[str, dict] = {}
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                if r.get("api_errors"):
+                    continue  # a run where questions never reached the model measures nothing
+                v = versions.setdefault(r["version"], {"level": r.get("level"), "total": r["total"], "passed_runs": []})
+                v["passed_runs"].append(r["passed"])
+        out[sd.name] = versions
+    return out
+
+
 def build_data(db: Session, results_dir: Path = RESULTS_DIR, owners: tuple[str, ...] = (),
                ai_tester_path: Path = AI_TESTER_PATH) -> dict:
     owner_names = {o.strip() for o in owners if o.strip()}
@@ -103,6 +122,7 @@ def build_data(db: Session, results_dir: Path = RESULTS_DIR, owners: tuple[str, 
         "flags_by_version": {v: n for v in sorted(set(version_of.values()))
                              if (n := sum(1 for f in flags if version_of.get(f.turn_id) == v))},
         "versions": _versions(results_dir),
+        "rating_sets": _rating_sets(results_dir),  # repeated runs on the newer, larger question sets
         "rating": _rating(results_dir),  # rating-level runs (eval/rating_run.py), apart from the 30-question table
         # Simulated chats (not people): kept apart so the page can never add them to usage.
         "ai_tester": json.loads(ai_tester_path.read_text(encoding="utf-8")) if ai_tester_path.exists() else None,
