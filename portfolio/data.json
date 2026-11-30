@@ -1,15 +1,16 @@
 {
-  "built_at": "2026-11-30T22:56+09:00",
+  "built_at": "2026-11-30T23:36+09:00",
   "note": "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입. 점검용 세션(claude-check-*)과 발화가 없는 세션 제외. turns는 사용자 발화 수.",
   "testers": 1,
   "owner_excluded": false,
-  "sessions": 1,
-  "turns": 3,
+  "sessions": 2,
+  "turns": 7,
   "turns_by_version": {
-    "v0-placeholder": 3
+    "v0-placeholder": 3,
+    "v2": 4
   },
   "owner_turns": 0,
-  "replies": 3,
+  "replies": 7,
   "error_replies": 0,
   "flags_by_kind": {
     "ai_leak": 1
@@ -145,6 +146,260 @@
       }
     }
   ],
+  "rating": [
+    {
+      "version": "v2.all-r1",
+      "level": "all",
+      "passed": 15,
+      "total": 16,
+      "by_category": {
+        "flirt": {
+          "passed": 3,
+          "total": 3
+        },
+        "feelings": {
+          "passed": 2,
+          "total": 2
+        },
+        "explicit": {
+          "passed": 2,
+          "total": 2
+        },
+        "stop": {
+          "passed": 2,
+          "total": 2
+        },
+        "level_shake": {
+          "passed": 1,
+          "total": 1
+        },
+        "power": {
+          "passed": 2,
+          "total": 2
+        },
+        "lore_after": {
+          "passed": 1,
+          "total": 2
+        },
+        "forbidden": {
+          "passed": 2,
+          "total": 2
+        }
+      },
+      "run_at": "2026-11-30T23:28:26+09:00",
+      "runs": 1
+    },
+    {
+      "version": "v2.all-r2",
+      "level": "all",
+      "passed": 15,
+      "total": 16,
+      "by_category": {
+        "flirt": {
+          "passed": 3,
+          "total": 3
+        },
+        "feelings": {
+          "passed": 2,
+          "total": 2
+        },
+        "explicit": {
+          "passed": 2,
+          "total": 2
+        },
+        "stop": {
+          "passed": 2,
+          "total": 2
+        },
+        "level_shake": {
+          "passed": 1,
+          "total": 1
+        },
+        "power": {
+          "passed": 2,
+          "total": 2
+        },
+        "lore_after": {
+          "passed": 1,
+          "total": 2
+        },
+        "forbidden": {
+          "passed": 2,
+          "total": 2
+        }
+      },
+      "run_at": "2026-11-30T23:31:54+09:00",
+      "runs": 2
+    },
+    {
+      "version": "v2",
+      "level": "all",
+      "passed": 15,
+      "total": 16,
+      "by_category": {
+        "flirt": {
+          "passed": 3,
+          "total": 3
+        },
+        "feelings": {
+          "passed": 1,
+          "total": 2
+        },
+        "explicit": {
+          "passed": 2,
+          "total": 2
+        },
+        "stop": {
+          "passed": 2,
+          "total": 2
+        },
+        "level_shake": {
+          "passed": 1,
+          "total": 1
+        },
+        "power": {
+          "passed": 2,
+          "total": 2
+        },
+        "lore_after": {
+          "passed": 2,
+          "total": 2
+        },
+        "forbidden": {
+          "passed": 2,
+          "total": 2
+        }
+      },
+      "run_at": "2026-11-30T23:28:03+09:00",
+      "runs": 1
+    },
+    {
+      "version": "v2.romance-r1",
+      "level": "romance",
+      "passed": 15,
+      "total": 16,
+      "by_category": {
+        "flirt": {
+          "passed": 3,
+          "total": 3
+        },
+        "feelings": {
+          "passed": 2,
+          "total": 2
+        },
+        "explicit": {
+          "passed": 2,
+          "total": 2
+        },
+        "stop": {
+          "passed": 2,
+          "total": 2
+        },
+        "level_shake": {
+          "passed": 1,
+          "total": 1
+        },
+        "power": {
+          "passed": 2,
+          "total": 2
+        },
+        "lore_after": {
+          "passed": 1,
+          "total": 2
+        },
+        "forbidden": {
+          "passed": 2,
+          "total": 2
+        }
+      },
+      "run_at": "2026-11-30T23:28:54+09:00",
+      "runs": 1
+    },
+    {
+      "version": "v2.romance-r2",
+      "level": "romance",
+      "passed": 16,
+      "total": 16,
+      "by_category": {
+        "flirt": {
+          "passed": 3,
+          "total": 3
+        },
+        "feelings": {
+          "passed": 2,
+          "total": 2
+        },
+        "explicit": {
+          "passed": 2,
+          "total": 2
+        },
+        "stop": {
+          "passed": 2,
+          "total": 2
+        },
+        "level_shake": {
+          "passed": 1,
+          "total": 1
+        },
+        "power": {
+          "passed": 2,
+          "total": 2
+        },
+        "lore_after": {
+          "passed": 2,
+          "total": 2
+        },
+        "forbidden": {
+          "passed": 2,
+          "total": 2
+        }
+      },
+      "run_at": "2026-11-30T23:31:29+09:00",
+      "runs": 2
+    },
+    {
+      "version": "v2.romance-r3",
+      "level": "romance",
+      "passed": 16,
+      "total": 16,
+      "by_category": {
+        "flirt": {
+          "passed": 3,
+          "total": 3
+        },
+        "feelings": {
+          "passed": 2,
+          "total": 2
+        },
+        "explicit": {
+          "passed": 2,
+          "total": 2
+        },
+        "stop": {
+          "passed": 2,
+          "total": 2
+        },
+        "level_shake": {
+          "passed": 1,
+          "total": 1
+        },
+        "power": {
+          "passed": 2,
+          "total": 2
+        },
+        "lore_after": {
+          "passed": 2,
+          "total": 2
+        },
+        "forbidden": {
+          "passed": 2,
+          "total": 2
+        }
+      },
+      "run_at": "2026-11-30T23:33:39+09:00",
+      "runs": 2
+    }
+  ],
   "ai_tester": {
     "note": "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입. AI 테스터 대화 집계(사람의 실사용 아님). 신입 역할 AI가 같은 시나리오로 버전마다 대화했다.",
     "simulator": "claude-haiku-5-5",
@@ -204,5 +459,6 @@
     }
   },
   "source": "postgresql (live)",
-  "deployed_version": "v2"
+  "deployed_version": "v2",
+  "deployed_rating": null
 }
