@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>캐릭터 대화 테스트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/chat.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>캐릭터 대화 테스트</h1>
+      <span class="version" id="version" hidden></span>
+    </header>
+
+    <section class="start" id="start">
+      <p class="lead">캐릭터와 이야기하다가 어색한 대답이 나오면 그 대답 아래 <strong>어색해요</strong>를 눌러 주세요. 표시한 대답은 설정을 고치는 데 씁니다.</p>
+      <form id="start-form" autocomplete="off">
+        <label for="tester">이름 또는 별명</label>
+        <input id="tester" name="tester" maxlength="50" placeholder="예: 민지" required>
+        <label for="code">접속 코드</label>
+        <input id="code" name="code" inputmode="text" placeholder="받은 코드를 입력하세요">
+        <p class="error" id="start-error" role="alert" hidden></p>
+        <button type="submit" id="start-btn">대화 시작</button>
+      </form>
+      <p class="privacy">대화 내용과 표시는 이 프로토타입을 고치는 데만 쓰고, 이름은 테스터 구분에만 씁니다.</p>
+    </section>
+
+    <main class="talk" id="talk" hidden>
+      <ol class="lines" id="lines" aria-live="polite"></ol>
+      <p class="typing" id="typing" hidden>답을 쓰는 중이에요…</p>
+    </main>
+
+    <form class="composer" id="composer" hidden>
+      <label for="message" class="visually-hidden">보낼 말</label>
+      <textarea id="message" rows="1" maxlength="1000" placeholder="말을 걸어 보세요"></textarea>
+      <button type="submit" id="send">보내기</button>
+    </form>
+
+    <footer class="note">2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입</footer>
+  </div>
+
+  <template id="flag-template">
+    <div class="flag-panel">
+      <p class="flag-q">어떤 점이 어색했나요?</p>
+      <div class="kinds" role="radiogroup" aria-label="어색한 점 종류">
+        <button type="button" data-kind="tone">말투가 안 맞아요</button>
+        <button type="button" data-kind="lore">설정과 달라요</button>
+        <button type="button" data-kind="ai_leak">AI처럼 말해요</button>
+        <button type="button" data-kind="repeat">같은 말을 반복해요</button>
+        <button type="button" data-kind="refusal">괜히 거절해요</button>
+        <button type="button" data-kind="other">기타</button>
+      </div>
+      <input class="flag-note" maxlength="200" placeholder="한 줄 메모 (선택)">
+      <div class="flag-actions">
+        <button type="button" class="flag-save" disabled>표시 남기기</button>
+        <button type="button" class="flag-cancel">닫기</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>

@@ -71,3 +71,33 @@ def failing_client():
     import httpx2
 
     return FakeClaude(error=anthropic.APITimeoutError(request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages")))
+
+
+@pytest.fixture
+def make_client(tmp_path):
+    """Started TestClient on a tmp SQLite DB with Settings(_env_file=None, **overrides) and a fake Claude."""
+    from fastapi.testclient import TestClient
+
+    from app.config import Settings
+    from app.main import create_app
+
+    clients = []
+
+    def _make(claude=None, **overrides):
+        overrides.setdefault("database_url", f"sqlite:///{(tmp_path / 'chat.db').as_posix()}")
+        overrides.setdefault("anthropic_api_key", "test-key")
+        overrides.setdefault("prompt_version", "v0-placeholder")
+        c = TestClient(create_app(Settings(_env_file=None, **overrides), claude_client=claude),
+                       raise_server_exceptions=False)
+        c.__enter__()
+        clients.append(c)
+        return c
+
+    yield _make
+    for c in clients:
+        c.__exit__(None, None, None)
+
+
+@pytest.fixture
+def client(make_client, fake_client):
+    return make_client(claude=fake_client)

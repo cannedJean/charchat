@@ -163,7 +163,7 @@ def test_load_prompt_missing_version_raises():
   - `POST /api/flag` `{turn_id, kind, note}` → 204; 잘못된 `kind`는 422
   - `GET /` → 채팅 화면. 첫 화면에 테스터 이름과 접속 코드 입력, 캐릭터 첫 메시지 표시, 응답마다 "어색해요" 버튼(종류 6개 선택과 한 줄 메모), 하단에 제작일 표기.
 
-- [ ] **Step 1: 실패하는 테스트 작성** (`TestClient`, 가짜 Claude 클라이언트 주입)
+- [x] **Step 1: 실패하는 테스트 작성** (`TestClient`, 가짜 Claude 클라이언트 주입)
 
 ```python
 def test_wrong_access_code_is_401(client): ...
@@ -177,10 +177,10 @@ def test_history_does_not_leak_between_sessions(client, fake_client): ...  # 세
 def test_flag_unknown_kind_is_422(client): ...
 ```
 
-- [ ] **Step 2:** 실패 확인 → `app/main.py` 구현 → 6건 통과
-- [ ] **Step 3:** 화면 구현. 디자인은 `frontend-design` 스킬을 따른다. 모바일 폭 360px에서 가로 스크롤이 없어야 한다(테스터는 대부분 휴대폰으로 연다).
-- [ ] **Step 4:** `uvicorn app.main:app --reload`로 띄우고 `webapp-testing` 스킬로 세션 시작, 대화 1턴, 어색해요 표시 1건을 실제로 확인한다.
-- [ ] **Step 5:** 커밋 `feat: chat api and single-page chat ui with flagging`
+- [x] **Step 2:** 실패 확인 → `app/main.py` 구현 → 6건 통과
+- [x] **Step 3:** 화면 구현. 디자인은 `frontend-design` 스킬을 따른다. 모바일 폭 360px에서 가로 스크롤이 없어야 한다(테스터는 대부분 휴대폰으로 연다).
+- [ ] **Step 4:** (키 없는 경로만 확인함: 안내 문장·표시 저장·360px 넘침 0px. 실제 호출 확인은 `.env` 키 대기) `uvicorn app.main:app --reload`로 띄우고 `webapp-testing` 스킬로 세션 시작, 대화 1턴, 어색해요 표시 1건을 실제로 확인한다.
+- [x] **Step 5:** (코드 커밋. Step 4 실제 호출 확인 뒤 기록 추가) 커밋 `feat: chat api and single-page chat ui with flagging`
 
 ---
 
@@ -327,6 +327,8 @@ def test_probe_level_must_and_must_not(): ...
 | 15:46 | Task 1 | complete. `pytest tests/test_db.py` 5 passed. 목표 16:10 대비 약 25분 앞섬 |
 | 15:47 | Task 2 | complete. `pytest tests/test_chat.py` 9 passed (계획 4건 + 오류 종류별·거절·키 없음). 목표 17:00 대비 앞섬 |
 
+| 15:53 | Task 3 | 코드 complete. `pytest` 전체 27 passed. 화면 점검(키 없음, tester `claude-check-task3-nokey`, 로컬 check.db) 통과. 실제 호출 점검은 키 대기. 목표 18:30 대비 앞섬 |
+
 ### Rulings
 
 - Task 1: Ruling: 점검 세션 제외 테스트 1건 추가(계획 4건 → 5건), `export_flagged(db, *, include_checks=False)` — 지원자 지시(점검 세션을 집계에서 분리) — 틀리면 점검 표시가 fix-log에 안 보임(옵션으로 켤 수 있음).
@@ -336,4 +338,9 @@ def test_probe_level_must_and_must_not(): ...
 - Task 2: Ruling: 대화 호출은 `client.beta.messages.create` + `fallbacks="default"`(beta `server-side-fallback-2026-07-01`), `output_config.effort="low"`, Sonnet 5.5일 때 `thinking={"type":"between_tools"}` — claude-api 스킬 기본값(거절 대비 fallback)과 jinju-hub 방식, `max_tokens=600`을 생각 토큰이 잡아먹지 않게 — 틀리면 답이 덜 다듬어질 수 있음(effort 조정).
 - Task 2: Ruling: 거절(`stop_reason=refusal`), 빈 응답, 키 없음도 FALLBACK_TEXT + `error` 기록 — Review Focus 1을 넓게 적용 — 없음.
 - Task 2: Ruling: 캐릭터 첫 메시지는 턴으로 기록하지 않고 시스템 프롬프트에 둔다 — Task 3 테스트가 "호출 1번에 Turn 2건, idx 0과 1"을 요구 — 첫 메시지를 모델이 모르면 맥락이 어긋날 수 있으니 v1 프롬프트에 첫 메시지를 적는다.
+- Task 3: Ruling: `POST /api/session` 응답에 `prompt_version`, `first_message` 추가, `POST /api/chat` 응답에 `fallback` 추가 — 화면이 첫 메시지를 보여주고 안내 문장을 캐릭터 대사와 구분하려면 필요 — 계획 인터페이스의 상위 집합이라 깨지는 소비자 없음.
+- Task 3: Ruling: DB 실패 시 대화는 히스토리 없이 답하고 `turn_id=null`(표시 불가), 세션 생성 DB 실패는 503 — Review Focus 4는 대화 응답만 요구, 세션 생성은 DB 없이 의미가 없음 — Neon이 길게 죽으면 캐릭터가 앞 대화를 잊은 채 답함.
+- Task 3: Ruling: 세션은 시작할 때의 프롬프트 버전을 끝까지 쓴다 — 중간에 `PROMPT_VERSION`을 바꿔도 한 세션 안에서 버전이 섞이지 않게(버전별 집계가 깨끗해짐) — 없음.
+- Task 3: Ruling: 표시는 캐릭터 응답(assistant 턴)에만 허용, 그 외는 422 — 사용자 입력에 표시하는 건 의미 없음 — 없음.
+- Task 3: Ruling: webapp-testing의 Playwright는 가상환경에 설치하고 브라우저는 내려받지 않고 설치된 Edge(`channel="msedge"`)를 쓴다(`tools/ui_check.py`) — 지원자 지시(가상환경 안에만) — Edge가 없는 PC에서는 `--channel chrome`.
 - 계획 대비: Task 6은 지원자 지시대로 push(확인 후) → Step 1 요청 순서.

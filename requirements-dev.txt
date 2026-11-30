@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest>=8,<9
 pytest-asyncio
+playwright>=1.50  # tools/ui_check.py (webapp-testing)

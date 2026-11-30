@@ -63,3 +63,13 @@ def test_load_prompt_missing_version_raises():
         load_prompt("v999-none")
     with pytest.raises(PromptNotFound):
         load_prompt("../README")
+
+
+def test_load_first_message_reads_its_section(tmp_path, monkeypatch):
+    from app import prompts
+
+    (tmp_path / "vt.md").write_text("설정 문장.\n\n## 첫 메시지\n\n왔어? 오늘은 늦었네.\n\n## 말투\n\n반말.\n",
+                                    encoding="utf-8")
+    monkeypatch.setattr(prompts, "PROMPTS_DIR", tmp_path)
+    assert prompts.load_first_message("vt") == "왔어? 오늘은 늦었네."
+    assert prompts.load_first_message("v0-missing") is None
