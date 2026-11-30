@@ -353,7 +353,7 @@ def test_probe_level_must_and_must_not(): ...
 - Task 5: Ruling: 규칙 검사(길이·금지·AI 언급·말투)는 모든 응답에, probe의 must/must_not은 마지막 응답에만 — memory 질문은 마지막 답만 정답을 요구 — 중간 답의 must_not 위반은 안 잡힘.
 - Task 5: Ruling: API 오류나 채점 실패는 그 질문의 실패로 센다(`api_error:`, `judge_error`) — 실패를 빼면 통과율이 부풀려짐 — 일시 장애가 통과율을 낮출 수 있으니 결과 파일에서 오류 항목을 확인해야 함.
 - Task 5: Ruling: 채점 기준 설정서는 `character/bible.md`(없으면 그 버전 프롬프트) — 버전이 바뀌어도 같은 잣대로 채점 — bible.md를 고치면 이전 버전 점수와 잣대가 달라짐(fix-log에 적을 것).
-- Task 5: Ruling: `rules.yaml`의 AI 패턴은 `\bAI\b` 대신 `(?<![A-Za-z])AI(?![A-Za-z])`로 쓴다 — 파이썬에서 한글도 단어 문자라 "AI야"를 ``가 못 잡음 — 없음.
+- Task 5: Ruling: `rules.yaml`의 AI 패턴은 `\bAI\b` 대신 `(?<![A-Za-z])AI(?![A-Za-z])`로 쓴다 — 파이썬에서 한글도 단어 문자라 "AI야"를 `\b`가 못 잡음 — 없음.
 - Task 6: Ruling: 지원자 지시로 push 전에 기록 재작성(filter-branch, 날짜 보존), 이후 커밋에 Claude 공동 작성자 줄을 넣지 않음 — 지원자 지시 — 없음.
 - Task 9: Ruling: `data.json`에 `replies`, `error_replies`, `flags_by_version`, `note`, 버전별 `runs`·`by_category`를 더하고 `turns`는 사용자 발화 수로 정의, 테스터 이름은 넣지 않음 — 표본 수를 정확히 적고 공개 페이지에 개인 이름이 나가지 않게 — 없음.
 - Task 9: Ruling: 페이지 숫자는 HTML에 쓰지 않고 `data.json`을 읽어 그린다 — 페이지 숫자와 data.json이 항상 일치(Task 10 확인 항목) — 인쇄는 JS가 돈 뒤 브라우저 인쇄로 해야 함.
