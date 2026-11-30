@@ -103,7 +103,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 
-.line { max-width: 88%; overflow-wrap: anywhere; }
+.line { max-width: 88%; overflow-wrap: anywhere; scroll-margin-bottom: 7rem; }  /* keep the newest line above the sticky composer */
 
 .line p { margin: 0; white-space: pre-wrap; }
 

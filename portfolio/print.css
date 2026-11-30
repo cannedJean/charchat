@@ -74,14 +74,79 @@ code { font-size: 0.9em; background: var(--sheet); padding: 1px 4px; border-radi
 
 .foot { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
 
+.lead { font-size: 1.05rem; margin: 0; }
+
+h3 { font-size: 1rem; margin: 8px 0 4px; }
+
+/* who did what: the line an interviewer should not miss */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.split div { border: 1.5px solid var(--ink); border-radius: 8px; padding: 10px 12px; }
+.split dt { font-weight: 600; margin-bottom: 2px; }
+.split dd { margin: 0; }
+
+.worse { padding-left: 1.2em; margin: 10px 0 0; font-size: 0.95rem; }
+.worse li { margin: 4px 0; }
+.worse b { font-weight: 600; margin-right: 0.35em; }
+
+table.ver td:first-child, table.ver th:first-child { width: 18%; }
+table.ver tr.live td { font-weight: 600; border-bottom: 2px solid var(--ink); }
+table.ver tr.live td:last-child::before { content: "● "; color: var(--pencil); }
+
+.rules { padding-left: 1.2em; margin: 8px 0; }
+.rules li { margin: 3px 0; }
+
+blockquote.first { font-family: var(--serif); margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--ink); background: var(--sheet); border-radius: 0 8px 8px 0; }
+blockquote.first cite { display: block; font-family: var(--sans); font-style: normal; color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+.case .tag { font-weight: 600; margin: 0 0 4px; }
+
+.shots { display: flex; gap: 12px; flex-wrap: wrap; }
+.shots figure { margin: 0; flex: 1 1 200px; max-width: 300px; }
+.shots img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; }
+.shots figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two .stats { grid-template-columns: 1fr 1fr; }
+table.ai td:not(:first-child), table.ai th:not(:first-child) { text-align: right; }
+
+table.tt { font-size: 0.82rem; }
+table.tt th, table.tt td { padding: 4px 6px; }
+table.tt td:not(:first-child) { text-align: center; }
+
+.works .sub { font-weight: 400; color: var(--muted); font-size: 0.88rem; margin-left: 0.4em; }
+.limits { padding-left: 1.2em; }
+.links a { color: var(--ink); }
+
+@media (max-width: 560px) {
+  .split, .two { grid-template-columns: 1fr; }
+  table.tt { font-size: 0.72rem; }
+  table.tt th, table.tt td { padding: 3px 3px; }
+}
+
 @media (max-width: 480px) { h1 { font-size: 1.55rem; } }
 
 @media print {
-  @page { size: A4; margin: 16mm 15mm; }
-  :root { --paper: #fff; --sheet: #f3f5f8; --ink: #111; --muted: #555; --line: #ccc; --pencil: #b3261e; --pending: #7a5a00; }
-  body { font-size: 10.5pt; line-height: 1.6; }
+  @page { size: A4; margin: 13mm 14mm; }
+  :root { --paper: #fff; --sheet: #f2f2f2; --ink: #111; --muted: #444; --line: #bbb; --pencil: #b3261e; --pending: #7a5a00; }
+  body { font-size: 9.6pt; line-height: 1.5; }
   .page { max-width: none; padding: 0; }
-  h1 { font-size: 20pt; }
-  h2 { font-size: 13pt; margin-top: 18pt; break-after: avoid; }
-  section, .case, table, .stats { break-inside: avoid; }
+  h1 { font-size: 17pt; margin-bottom: 4pt; }
+  h2 { font-size: 12pt; margin: 12pt 0 4pt; padding-top: 6pt; break-after: avoid; }
+  h3 { font-size: 10pt; }
+  .made { margin-bottom: 6pt; }
+  .lead { font-size: 10.5pt; }
+  table { font-size: 9pt; margin: 4pt 0; }
+  th, td { padding: 3pt 6pt; }
+  table.tt { font-size: 8pt; }
+  table.tt th, table.tt td { padding: 2pt 4pt; }
+  .case { padding: 7pt 9pt; margin: 6pt 0; border: 1px solid var(--line); }
+  .case .before { text-decoration-thickness: 1.5px; }
+  .shots figure { max-width: 46%; }
+  .shots img { max-height: 92mm; width: auto; }
+  .stats li { border: 1px solid var(--line); padding: 5pt 8pt; }
+  .stats .num { font-size: 13pt; }
+  section, .case, table, .stats, .shots, .split { break-inside: avoid; }
+  #char-h { break-before: page; }
+  a { text-decoration: none; }
+  .foot { margin-top: 14pt; }
 }

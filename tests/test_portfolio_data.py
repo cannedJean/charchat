@@ -59,3 +59,10 @@ def test_ai_tester_numbers_ride_along_apart_from_human_usage(db, tmp_path):
     data = build_data(db, tmp_path, ai_tester_path=ai)
     assert data["ai_tester"]["versions"]["v1"]["user_turns"] == 60
     assert data["turns"] == 0  # AI tester chats never count as people's usage
+
+
+def test_pdf_page_count_skips_the_pages_tree():
+    from tools.refresh_portfolio import pdf_page_count
+
+    pdf = b"<< /Type /Pages /Count 3 >> << /Type /Page >> <</Type/Page/Parent 1 0 R>> << /Type /Page >>"
+    assert pdf_page_count(pdf) == 3

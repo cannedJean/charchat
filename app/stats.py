@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from app.chat import KST
 from app.config import ROOT_DIR
 from app.db import FLAG_KINDS, ChatSession, Flag, Turn, is_check_tester, normalize_db_url
 
@@ -64,7 +65,7 @@ def build_data(db: Session, results_dir: Path = RESULTS_DIR, owners: tuple[str, 
     replies = [t for t in turns if t.role == "assistant"]
     version_of = {t.id: t.prompt_version for t in replies}
     return {
-        "built_at": datetime.now().astimezone().isoformat(timespec="minutes"),
+        "built_at": datetime.now(KST).isoformat(timespec="minutes"),  # KST on Render too (server clock is UTC)
         "note": f"{BUILD_NOTE}. 점검용 세션(claude-check-*)과 발화가 없는 세션 제외. turns는 사용자 발화 수.",
         "testers": len({s.tester for s in sessions if s.tester and s.tester not in owner_names}),
         "owner_excluded": bool(owner_names),

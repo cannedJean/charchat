@@ -202,6 +202,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
             logger.warning("portfolio numbers failed: %s", type(exc).__name__)
             raise HTTPException(status_code=503, detail="잠시 뒤에 다시 열어 주세요.")
         data["source"] = f"{request.app.state.db_engine.dialect.name} (live)"
+        data["deployed_version"] = s.prompt_version
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
     @app.get("/portfolio", include_in_schema=False)
