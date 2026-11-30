@@ -335,7 +335,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:08 | Task 9 Step 2~3 | 참고 메모 `docs/portfolio-notes.md`, 페이지 초안 `portfolio/index.html`·`print.css`(360px·1024px 넘침 0, A4 인쇄 2쪽). 실제 `data.json`은 Neon 연결 뒤 생성 |
 | 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
 | 16:20 | Task 6 Step 2 | 지원자 확인(공개, 이메일 유지) 뒤 `gh repo create charchat --public` + push. 원격 커밋 날짜·작성자 확인. Step 1(Neon·Render) 지원자 대기 |
-| 17:45 | Task 6 | Step 1·2·4 complete(위 각 Step). 목표 19:30 대비 앞섬. 17:30 배포 세션 커밋 `40a8d89`에 `.env.example` 삭제가 섞여 들어간 것을 발견해 되살림(작업 폴더에서 사라진 파일을 `git add -A`가 삭제로 올림). 출처를 확인 못 한 `claude-check-deploy` 세션 1개가 있으나 점검 이름이라 집계에서 빠짐 |
+| 17:45 | Task 6 | Step 1·2·4 complete(위 각 Step). 목표 19:30 대비 앞섬. 16:30 내 커밋 `40a8d89`에 `.env.example` 삭제가 섞여 들어간 것을 배포 세션이 찾아 줘서 되살림(작업 폴더에서 사라진 파일을 커밋할 때 삭제로 함께 올림). 출처를 확인 못 한 `claude-check-deploy` 세션 1개가 있으나 점검 이름이라 집계에서 빠짐 |
 | 16:30 | Task 3 Step 4 | 로컬 `.env` 키로 실제 호출 확인 통과(위 Step 4). 리뷰 I7(실제 호출 형식 미확인) 관문 통과: between_tools + effort low + fallbacks default 조합이 400 없이 응답. Neon·Render 생성은 별도 세션 deploy-setup에서 지원자와 진행 중 |
 
 ### Rulings
