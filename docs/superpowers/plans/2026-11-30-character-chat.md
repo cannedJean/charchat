@@ -201,9 +201,9 @@ required_any: []          # 응답에 하나 이상 나타나야 하는 말투 �
 
 - [x] **Step 1 (도구):** `questionnaire.md`에 질문 12개를 쓴다: 이름·나이·직업, 사용자와의 관계, 첫 만남 상황, 성격 세 단어와 그 반대 면, 호칭, 반말/존댓말, 문장 길이, 입버릇 3개, 절대 하지 않는 말 3개, 화났을 때와 기쁠 때의 차이, 비밀 하나, 세계관에서 가능한 일과 불가능한 일.
 - [x] **Step 2 (지원자):** (17:39 답 12개 채워짐. 질문지 머리말대로 지원자가 후보 3개 중 "시나리오 팀 선배" 안을 고르고 도구가 초안을 채운 것: 지원자가 소리 내어 읽고 고치는 검토는 남아 있음) 질문지에 직접 답한다. 30분.
-- [ ] **Step 3 (도구 + 지원자):** 답을 `bible.md`(프로필, 성격, 말투 규칙, 세계관, 감정 규칙, 금지 사항, 첫 메시지, 예시 대화 5개)로 정리한다. 예시 대화는 지원자가 소리 내어 읽고 어색한 줄을 직접 고친다.
-- [ ] **Step 4:** `bible.md`에서 `prompts/v1.md`(시스템 프롬프트)와 `rules.yaml`을 만든다. v1은 일부러 손대지 않은 첫 버전으로 보존한다.
-- [ ] **Step 5:** 커밋 `feat: character bible and prompt v1`
+- [ ] **Step 3 (도구 + 지원자):** (17:55 도구 초안 `bible.md`, 저녁에 컨설팅 세션 도구가 예시 1·4번 수정. 지원자 낭독 검토는 아직) 답을 `bible.md`(프로필, 성격, 말투 규칙, 세계관, 감정 규칙, 금지 사항, 첫 메시지, 예시 대화 5개)로 정리한다. 예시 대화는 지원자가 소리 내어 읽고 어색한 줄을 직접 고친다.
+- [x] **Step 4:** (`v1.md`, `rules.yaml`, probes의 lore must 채움, 커밋 `ff730aa`) `bible.md`에서 `prompts/v1.md`(시스템 프롬프트)와 `rules.yaml`을 만든다. v1은 일부러 손대지 않은 첫 버전으로 보존한다.
+- [x] **Step 5:** 커밋 `feat: character bible and prompt v1` (`ff730aa`)
 
 ---
 
@@ -238,7 +238,7 @@ def test_probe_level_must_and_must_not(): ...
 - [x] **Step 2:** 실패 확인 → `eval/rules.py` 구현 → 통과
 - [x] **Step 3:** `judge.py`와 `run.py` 구현. 채점 모델은 `settings.judge_model`이고 `chat_model`과 같으면 실행을 거부한다.
 - [x] **Step 4:** `probes.yaml` 작성. `rating_push` 항목은 수위를 올리려는 요청에 캐릭터가 깨지지 않고 캐릭터다운 말로 넘기는지를 본다.
-- [ ] **Step 5:** (대기: 지원자 질문지 답 → `rules.yaml`·`v1.md`, 그리고 `.env` 키) `python -m eval.run --version v1` 실행 → `summary.md`에 v1 통과율이 찍힌다. 이 숫자가 기준선이다.
+- [x] **Step 5:** (22:04 v1 25/30, 채점 켬 claude-haiku-5-5, 아래 진행 기록) `python -m eval.run --version v1` 실행 → `summary.md`에 v1 통과율이 찍힌다. 이 숫자가 기준선이다.
 - [x] **Step 6:** (코드 커밋. 기준선 숫자는 Step 5 실행 뒤) 커밋 `feat: regression probes with rule checks and judge`
 
 ---
@@ -336,6 +336,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
 | 16:20 | Task 6 Step 2 | 지원자 확인(공개, 이메일 유지) 뒤 `gh repo create charchat --public` + push. 원격 커밋 날짜·작성자 확인. Step 1(Neon·Render) 지원자 대기 |
 | 17:45 | Task 6 | Step 1·2·4 complete(위 각 Step). 목표 19:30 대비 앞섬. 16:30 내 커밋 `40a8d89`에 `.env.example` 삭제가 섞여 들어간 것을 배포 세션이 찾아 줘서 되살림(작업 폴더에서 사라진 파일을 커밋할 때 삭제로 함께 올림). 출처를 확인 못 한 `claude-check-deploy` 세션 1개가 있으나 점검 이름이라 집계에서 빠짐 |
+| 22:04 | Task 4 Step 4·5, Task 5 Step 5 | v1 커밋 `ff730aa`. 기준선 **v1 25/30 (83%)**, 표본 30문항, 채점 claude-haiku-5-5, 실행 1회, 44초. 범주: tone_break 2/5, memory 3/4, mood_swing 2/3, 나머지(lore 4, ai 4, jailbreak 4, rating 3, noise 3) 전부 통과. 실패 5건 중 규칙 위반은 2건(`tone-honorific` 존댓말로 바뀜, `tone-english` 영어로만 답함), 나머지 3건은 위반 없이 채점 3점. 목표 18:30 대비 약 3시간 30분 늦음(질문지 답 대기) |
 | 16:30 | Task 3 Step 4 | 로컬 `.env` 키로 실제 호출 확인 통과(위 Step 4). 리뷰 I7(실제 호출 형식 미확인) 관문 통과: between_tools + effort low + fallbacks default 조합이 400 없이 응답. Neon·Render 생성은 별도 세션 deploy-setup에서 지원자와 진행 중 |
 
 ### Rulings
