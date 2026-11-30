@@ -46,3 +46,22 @@ def test_export_flagged_leaves_out_check_sessions(db):
     t = log_turn(db, s.id, "assistant", "왔어?", prompt_version="v1", model="m")
     add_flag(db, t.id, "tone", "점검용")
     assert export_flagged(db) == []
+
+
+def test_add_flag_twice_on_one_turn_updates_the_flag(db):
+    from sqlalchemy import select
+
+    from app.db import Flag
+
+    s = create_session(db, "tester", "v1")
+    t = log_turn(db, s.id, "assistant", "왔어?", prompt_version="v1", model="m")
+    add_flag(db, t.id, "tone", "a")
+    add_flag(db, t.id, "repeat", "b")
+    assert [(f.kind, f.note) for f in db.scalars(select(Flag)).all()] == [("repeat", "b")]
+
+
+def test_postgres_engine_has_connect_and_pool_timeouts():
+    from app.db import engine_kwargs
+
+    kw = engine_kwargs("postgresql+psycopg://u:p@host/db")
+    assert kw["connect_args"]["connect_timeout"] <= 10 and kw["pool_timeout"] <= 10 and kw["pool_pre_ping"]

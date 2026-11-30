@@ -44,7 +44,7 @@
 
   <section aria-labelledby="ver-h">
     <h2 id="ver-h">버전별 재검증 통과율</h2>
-    <p class="hint">같은 질문 세트를 버전마다 돌린 결과입니다. 통과는 규칙 위반 0건이고, 다른 모델이 매긴 일관성 점수가 5점 중 4점 이상인 경우입니다.</p>
+    <p class="hint">같은 질문 세트를 버전마다 돌린 결과입니다. 통과는 규칙 위반 0건인 경우이고, "규칙 + 채점" 행은 다른 모델이 매긴 일관성 점수도 5점 중 4점 이상이어야 합니다.</p>
     <div id="versions"><p class="pending-text">측정 전</p></div>
   </section>
 
@@ -106,20 +106,20 @@
        v.judged ? "규칙 + 채점" : "규칙만", String(v.runs)].forEach((c) => r.insertCell().textContent = c);
     });
     const box = document.getElementById("versions");
-    box.replaceChildren(table, el("p", `표본: 재검증 질문 ${data.versions[0].total}개. 질문 수가 작아 한두 문항 차이로 비율이 크게 움직입니다.`, "hint"));
+    box.replaceChildren(table, el("p", "표본은 행마다 적힌 질문 수입니다. 질문 수가 작아 한두 문항 차이로 비율이 크게 움직입니다.", "hint"));
   }
 
   const flags = Object.values(data.flags_by_kind || {}).reduce((a, b) => a + b, 0);
   if (data.sessions > 0) {
     const ul = el("ul", null, "stats");
-    [["테스터", `${data.testers}명`], ["대화 세션", `${data.sessions}개`], ["사용자 발화", `${data.turns}턴`],
+    [[data.owner_excluded ? "테스터(본인 제외)" : "이름을 적은 사람(본인 포함)", `${data.testers}명`], ["대화 세션", `${data.sessions}개`], ["사용자 발화", `${data.turns}턴`],
      ["어색해요 표시", `${flags}건`]].forEach(([k, v]) => {
       const li = el("li"); li.append(el("span", v, "num"), el("span", k, "label")); ul.appendChild(li);
     });
     const kinds = { tone: "말투", lore: "설정", ai_leak: "AI처럼 말함", repeat: "반복", refusal: "괜한 거절", other: "기타" };
     const parts = Object.entries(data.flags_by_kind || {}).map(([k, n]) => `${kinds[k] || k} ${n}건`);
     const box = document.getElementById("usage");
-    box.replaceChildren(ul, el("p", `표시 종류: ${parts.join(", ") || "없음"}. 표본이 작아 경향을 보여줄 뿐 일반화하지 않습니다. 도구가 동작 확인용으로 만든 세션은 뺐습니다.`, "hint"));
+    box.replaceChildren(ul, el("p", `표시 종류: ${parts.join(", ") || "없음"}. 표본이 작아 경향을 보여줄 뿐 일반화하지 않습니다. 도구가 동작 확인용으로 만든 세션과 말을 한 번도 하지 않은 세션은 뺐습니다.${data.owner_excluded ? ` 사용자 발화 중 ${data.owner_turns}턴은 본인 대화입니다.` : ""}`, "hint"));
   }
 })();
 </script>

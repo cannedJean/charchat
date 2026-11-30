@@ -45,7 +45,8 @@ class Flag(Base):
     __tablename__ = "flags"
 
     id = Column(Integer, primary_key=True)
-    turn_id = Column(Integer, ForeignKey("turns.id"), nullable=False, index=True)
+    # One flag per reply: pressing again (e.g. a retry on a slow network) updates it instead of adding a row.
+    turn_id = Column(Integer, ForeignKey("turns.id"), nullable=False, unique=True)
     kind = Column(String(20), nullable=False)
     note = Column(Text, nullable=False, default="")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -59,16 +60,21 @@ def normalize_db_url(url: str) -> str:
     return url
 
 
-def build_engine(database_url: str) -> Engine:
-    """Create an engine lazily (no connection is opened here)."""
-    url = normalize_db_url(database_url)
+def engine_kwargs(url: str) -> dict:
     if url.startswith("sqlite"):
         kwargs: dict = {"connect_args": {"check_same_thread": False}}
         if make_url(url).database in (None, "", ":memory:"):
             kwargs["poolclass"] = StaticPool  # one shared connection so in-memory data is visible
-        return create_engine(url, **kwargs)
-    # Neon sleeps when idle: pre_ping replaces dead connections instead of failing the first query.
-    return create_engine(url, pool_pre_ping=True)
+        return kwargs
+    # Neon sleeps when idle: pre_ping replaces dead connections. The timeouts keep an unreachable DB from
+    # holding a chat request longer than the reply itself (the reply goes out unlogged instead).
+    return {"pool_pre_ping": True, "pool_timeout": 5, "connect_args": {"connect_timeout": 5}}
+
+
+def build_engine(database_url: str) -> Engine:
+    """Create an engine lazily (no connection is opened here)."""
+    url = normalize_db_url(database_url)
+    return create_engine(url, **engine_kwargs(url))
 
 
 def build_session_factory(engine: Engine) -> sessionmaker[Session]:
@@ -132,8 +138,11 @@ def history(db: Session, session_id: str, limit: int) -> list[dict]:
 def add_flag(db: Session, turn_id: int, kind: str, note: str) -> Flag:
     if kind not in FLAG_KINDS:
         raise ValueError(f"unknown flag kind: {kind}")
-    f = Flag(turn_id=turn_id, kind=kind, note=note or "")
-    db.add(f)
+    f = db.scalar(select(Flag).where(Flag.turn_id == turn_id))
+    if f is None:
+        f = Flag(turn_id=turn_id)
+        db.add(f)
+    f.kind, f.note = kind, note or ""
     db.commit()
     db.refresh(f)
     return f

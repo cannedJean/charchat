@@ -20,6 +20,14 @@ def load_prompt(version: str) -> str:
     return path.read_text(encoding="utf-8").strip()
 
 
+def prompt_exists(version: str) -> bool:
+    try:
+        load_prompt(version)
+        return True
+    except PromptNotFound:
+        return False
+
+
 def load_first_message(version: str) -> str | None:
     """Text under the prompt file's "## 첫 메시지" heading (shown by the chat screen), or None."""
     try:

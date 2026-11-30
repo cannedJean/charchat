@@ -13,7 +13,9 @@ def _start(client, tester="claude-check-pytest", code=None) -> str:
 
 
 def test_health_reports_prompt_version(client):
-    assert client.get("/api/health").json() == {"ok": True, "prompt_version": "v0-placeholder"}
+    assert client.get("/api/health").json() == {
+        "ok": True, "prompt_version": "v0-placeholder", "prompt_found": True, "db": "sqlite",
+    }
 
 
 def test_wrong_access_code_is_401(make_client, fake_client):
@@ -67,13 +69,73 @@ def test_daily_limit_answers_budget_text(make_client, fake_client):
     assert r.status_code == 200 and r.json()["text"] == BUDGET_TEXT and len(fake_client.calls) == 1
 
 
-def test_chat_still_answers_when_logging_fails(make_client, fake_client, tmp_path, caplog):
+def _break_db(c, tmp_path):
+    from app.db import build_engine, build_session_factory
+
     broken = f"sqlite:///{(tmp_path / 'missing-dir' / 'x.db').as_posix()}"  # cannot be opened
-    c = make_client(claude=fake_client, database_url=broken)
+    c.app.state.session_factory = build_session_factory(build_engine(broken))
+
+
+def test_chat_still_answers_when_logging_fails(make_client, fake_client, tmp_path, caplog):
+    c = make_client(claude=fake_client)
+    sid = _start(c)
+    _break_db(c, tmp_path)  # Neon falls asleep after the session started
     with caplog.at_level(logging.WARNING, logger="charchat.api"):
-        r = c.post("/api/chat", json={"session_id": "any", "message": "안녕"})
+        r = c.post("/api/chat", json={"session_id": sid, "message": "안녕"})
     assert r.status_code == 200 and r.json()["text"] == "왔어?" and r.json()["turn_id"] is None
     assert any("db" in rec.getMessage().lower() for rec in caplog.records)
+
+
+def test_db_down_and_unknown_session_gets_notice_without_api_call(make_client, fake_client, tmp_path):
+    from app.chat import FALLBACK_TEXT
+
+    c = make_client(claude=fake_client)
+    _break_db(c, tmp_path)
+    r = c.post("/api/chat", json={"session_id": "never-issued", "message": "안녕"})
+    assert r.status_code == 200 and r.json()["text"] == FALLBACK_TEXT and r.json()["fallback"] is True
+    assert fake_client.calls == []  # the access-code gate cannot be skipped during an outage
+
+
+def test_db_session_is_released_while_claude_answers(make_client):
+    seen = []
+    made = []
+
+    class Probe(FakeClaude):
+        pass
+
+    probe = Probe()
+    original = probe.beta.messages.create
+
+    async def create(**kwargs):
+        seen.append([s.in_transaction() for s in made])
+        return await original(**kwargs)
+
+    probe.beta.messages.create = create
+    c = make_client(claude=probe)
+    real = c.app.state.session_factory
+
+    def factory():
+        s = real()
+        made.append(s)
+        return s
+
+    c.app.state.session_factory = factory
+    sid = _start(c)
+    assert c.post("/api/chat", json={"session_id": sid, "message": "안녕"}).json()["turn_id"] is not None
+    assert seen and not any(any(flags) for flags in seen)  # no pooled connection pinned during the call
+
+
+def test_missing_prompt_version_blocks_session_start(make_client, fake_client):
+    c = make_client(claude=fake_client, prompt_version="v404")
+    assert c.get("/api/health").json()["prompt_found"] is False
+    assert c.post("/api/session", json={"code": None, "tester": "claude-check-x"}).status_code == 503
+    with c.app.state.session_factory() as db:
+        assert db.scalars(select(Turn)).all() == []
+
+
+def test_access_code_ignores_surrounding_spaces_in_settings(make_client, fake_client):
+    c = make_client(claude=fake_client, access_code=" tteok \n")
+    assert c.post("/api/session", json={"code": "tteok", "tester": "x"}).status_code == 200
 
 
 def test_history_does_not_leak_between_sessions(client, fake_client):
@@ -94,12 +156,42 @@ def test_session_keeps_its_prompt_version(make_client, tmp_path):
     assert c.post("/api/chat", json={"session_id": sid, "message": "안녕"}).status_code == 200
 
 
+def _flag(c, sid, turn_id, kind="tone", note=""):
+    return c.post("/api/flag", json={"session_id": sid, "turn_id": turn_id, "kind": kind, "note": note})
+
+
 def test_flag_records_and_rejects_unknown_kind(client):
     sid = _start(client)
     turn_id = client.post("/api/chat", json={"session_id": sid, "message": "안녕"}).json()["turn_id"]
-    assert client.post("/api/flag", json={"turn_id": turn_id, "kind": "tone", "note": "딱딱함"}).status_code == 204
-    assert client.post("/api/flag", json={"turn_id": turn_id, "kind": "weird", "note": ""}).status_code == 422
-    assert client.post("/api/flag", json={"turn_id": 99999, "kind": "tone", "note": ""}).status_code == 404
+    assert _flag(client, sid, turn_id, "tone", "딱딱함").status_code == 204
+    assert _flag(client, sid, turn_id, "weird").status_code == 422
+    assert _flag(client, sid, 99999).status_code == 404
+
+
+def test_flag_from_another_session_is_404(client):
+    a, b = _start(client, "claude-check-a"), _start(client, "claude-check-b")
+    turn_id = client.post("/api/chat", json={"session_id": a, "message": "안녕"}).json()["turn_id"]
+    assert _flag(client, b, turn_id).status_code == 404
+    assert client.post("/api/flag", json={"turn_id": turn_id, "kind": "tone", "note": ""}).status_code == 422
+
+
+def test_flagging_one_turn_twice_keeps_one_flag(client):
+    from app.db import Flag
+
+    sid = _start(client)
+    turn_id = client.post("/api/chat", json={"session_id": sid, "message": "안녕"}).json()["turn_id"]
+    assert _flag(client, sid, turn_id, "tone", "첫 표시").status_code == 204
+    assert _flag(client, sid, turn_id, "lore", "다시 누름").status_code == 204  # retry after a slow network
+    with client.app.state.session_factory() as db:
+        flags = db.scalars(select(Flag)).all()
+    assert [(f.kind, f.note) for f in flags] == [("lore", "다시 누름")]
+
+
+def test_fallback_reply_cannot_be_flagged(make_client, failing_client):
+    c = make_client(claude=failing_client)
+    sid = _start(c)
+    turn_id = c.post("/api/chat", json={"session_id": sid, "message": "안녕"}).json()["turn_id"]
+    assert _flag(c, sid, turn_id).status_code == 422
 
 
 def test_index_page_is_served_with_build_note(client):

@@ -1,7 +1,9 @@
 import json
 
+import pytest
+
 from app.db import add_flag, create_session, log_turn
-from tools.build_portfolio_data import build_data
+from tools.build_portfolio_data import build_data, check_source
 
 
 def _result(path, version, passed, total):
@@ -27,3 +29,24 @@ def test_versions_and_flag_counts_come_from_results_and_db(db, tmp_path):
     assert sum(data["flags_by_kind"].values()) == 3 and data["flags_by_kind"]["tone"] == 2
     assert (data["testers"], data["sessions"], data["turns"]) == (2, 2, 3)
     assert "built_at" in data and "민지" not in json.dumps(data, ensure_ascii=False)
+
+
+def test_empty_sessions_smoke_versions_and_owner_are_left_out(db, tmp_path):
+    _result(tmp_path / "v1.json", "v1", 10, 26)
+    _result(tmp_path / "v0-placeholder.json", "v0-placeholder", 1, 26)  # smoke run, not a character version
+    create_session(db, "민지", "v1")  # opened, never talked (cold-start retry / reload)
+    me, other = create_session(db, "성진", "v1"), create_session(db, "준호", "v1")
+    for s in (me, other):
+        log_turn(db, s.id, "user", "안녕", prompt_version="v1", model="m")
+
+    data = build_data(db, tmp_path, owners=("성진",))
+
+    assert [v["version"] for v in data["versions"]] == ["v1"]
+    assert data["sessions"] == 2 and data["testers"] == 1 and data["owner_excluded"] is True
+    assert (data["turns"], data["owner_turns"]) == (2, 1)
+
+
+def test_numbers_are_not_built_from_a_local_sqlite_file_by_accident():
+    with pytest.raises(SystemExit):
+        check_source("sqlite:///./charchat.db", allow_sqlite=False)
+    assert check_source("postgresql://u:p@ep-x.neon.tech/db", allow_sqlite=False) == "postgresql"

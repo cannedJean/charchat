@@ -37,8 +37,8 @@ class Settings(BaseSettings):
     @field_validator("access_code", mode="before")
     @classmethod
     def _blank_code_is_unset(cls, v):
-        if isinstance(v, str) and not v.strip():
-            return None
+        if isinstance(v, str):
+            return v.strip() or None  # a pasted dashboard value with a trailing space must still match
         return v
 
 

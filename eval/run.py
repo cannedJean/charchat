@@ -36,6 +36,12 @@ def check_models(settings: Settings, *, judging: bool) -> None:
         raise SystemExit(f"JUDGE_MODEL must differ from CHAT_MODEL (both are {settings.chat_model})")
 
 
+def all_api_errors(result: dict) -> bool:
+    """True when every probe failed on the API itself (bad key, rate limit): such a run measures nothing."""
+    items = result["items"]
+    return bool(items) and all(any(v.startswith("api_error:") for v in it["violations"]) for it in items)
+
+
 def load_probes(path: Path = EVAL_DIR / "probes.yaml") -> list[dict]:
     return yaml.safe_load(path.read_text(encoding="utf-8"))["probes"]
 
@@ -172,6 +178,9 @@ def main() -> None:
     bible = BIBLE_PATH.read_text(encoding="utf-8") if BIBLE_PATH.exists() else load_prompt(a.version)
     result = asyncio.run(run_probes(a.version, load_probes(), load_rules(), settings=settings, chat_client=client,
                                     judge_client=client if judging else None, bible=bible))
+    if all_api_errors(result):
+        first = result["items"][0]["violations"][0]
+        raise SystemExit(f"every probe failed on the API ({first}); nothing written. Check the key and limits.")
     path = write_results(result)
     print(f"{a.version}: {result['passed']}/{result['total']} passed ({kst_today()}), written {path.name}")
 

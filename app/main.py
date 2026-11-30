@@ -13,10 +13,10 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app import db as store
-from app.chat import DailyBudget, get_anthropic_client, reply
+from app.chat import FALLBACK_TEXT, DailyBudget, get_anthropic_client, reply
 from app.config import ROOT_DIR, Settings, get_settings
 from app.db import Base, build_engine, build_session_factory, get_db
-from app.prompts import PromptNotFound, load_first_message
+from app.prompts import PromptNotFound, load_first_message, prompt_exists
 
 logger = logging.getLogger("charchat.api")
 STATIC_DIR = ROOT_DIR / "app" / "static"
@@ -47,6 +47,7 @@ class ChatReply(BaseModel):
 
 
 class FlagCreate(BaseModel):
+    session_id: str = Field(..., max_length=36)
     turn_id: int
     kind: FlagKind
     note: str = Field("", max_length=200)
@@ -79,13 +80,18 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
     app.state.claude = claude_client if claude_client is not None else get_anthropic_client(settings)
     app.state.budget = DailyBudget()
     app.state.schema_ready = False
+    # Session ids this process issued or found in the DB: during a DB outage only these may reach Claude.
+    app.state.known_sessions = set()
     # Engine is built from this app's settings (lazy: no connection until first query).
     app.state.db_engine = build_engine(settings.database_url)
     app.state.session_factory = build_session_factory(app.state.db_engine)
 
     @app.get("/api/health")
     def health(request: Request):
-        return {"ok": True, "prompt_version": request.app.state.settings.prompt_version}
+        version = request.app.state.settings.prompt_version
+        # prompt_found / db make a missing PROMPT_VERSION or DATABASE_URL visible to tools/wake.py.
+        return {"ok": True, "prompt_version": version, "prompt_found": prompt_exists(version),
+                "db": request.app.state.db_engine.dialect.name}
 
     @app.post("/api/session", response_model=SessionCreated)
     def start_session(request: Request, body: SessionCreate, db: Session = Depends(get_db)):
@@ -94,6 +100,9 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
             (body.code or "").strip().encode(), s.access_code.encode()
         ):
             raise HTTPException(status_code=401, detail="접속 코드가 맞지 않아요.")
+        if not prompt_exists(s.prompt_version):
+            logger.error("prompt version not found: %s", s.prompt_version)
+            raise HTTPException(status_code=503, detail="캐릭터 설정을 불러오지 못했어요.")
         _ensure_schema(request.app)
         tester = (body.tester or "").strip() or None
         try:
@@ -101,6 +110,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
         except SQLAlchemyError as exc:
             logger.warning("db create_session failed: %s", type(exc).__name__)
             raise HTTPException(status_code=503, detail="잠시 뒤에 다시 시작해 주세요.")
+        request.app.state.known_sessions.add(session.id)
         return SessionCreated(
             session_id=session.id, prompt_version=session.prompt_version,
             first_message=load_first_message(session.prompt_version),
@@ -115,6 +125,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
         if len(message) > s.max_input_chars:
             raise HTTPException(status_code=422, detail=f"메시지는 {s.max_input_chars}자까지 보낼 수 있어요.")
 
+        known = request.app.state.known_sessions
         db_ok = True
         version = s.prompt_version
         past: list[dict] = []
@@ -122,7 +133,11 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
             session = await run_in_threadpool(store.get_session, db, body.session_id)
             if session is None:
                 raise HTTPException(status_code=404, detail="대화를 찾을 수 없어요. 새로 시작해 주세요.")
+            known.add(session.id)
             version = session.prompt_version  # a session keeps the version it started with
+            if not prompt_exists(version):  # checked before logging so a bad version leaves no orphan turn
+                logger.error("prompt version not found: %s", version)
+                raise HTTPException(status_code=503, detail="캐릭터 설정을 불러오지 못했어요.")
             past = await run_in_threadpool(store.history, db, body.session_id, s.history_limit)
             await run_in_threadpool(
                 lambda: store.log_turn(db, body.session_id, "user", message,
@@ -131,8 +146,13 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
         except SQLAlchemyError as exc:
             # Logging is best effort: the character still answers (without history) and the failure is logged.
             db_ok = False
-            db.rollback()
+            await run_in_threadpool(db.rollback)
             logger.warning("db read/log failed before reply (session=%s): %s", body.session_id, type(exc).__name__)
+            if body.session_id not in known:
+                # Cannot tell whether this session was ever issued: no Claude call past the access-code gate.
+                return ChatReply(turn_id=None, text=FALLBACK_TEXT, fallback=True)
+        # Release the pooled connection while Claude answers (up to the API timeout).
+        await run_in_threadpool(db.close)
 
         try:
             result = await reply(message, past, settings=s, client=request.app.state.claude,
@@ -150,16 +170,16 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
                 )
                 turn_id = turn.id
             except SQLAlchemyError as exc:
-                db.rollback()
+                await run_in_threadpool(db.rollback)
                 logger.warning("db log of reply failed (session=%s): %s", body.session_id, type(exc).__name__)
         return ChatReply(turn_id=turn_id, text=result.text, fallback=result.error is not None)
 
     @app.post("/api/flag", status_code=204)
     def flag(body: FlagCreate, db: Session = Depends(get_db)):
         turn = store.get_turn(db, body.turn_id)
-        if turn is None:
+        if turn is None or turn.session_id != body.session_id:  # only the session's own replies
             raise HTTPException(status_code=404, detail="응답을 찾을 수 없어요.")
-        if turn.role != "assistant":
+        if turn.role != "assistant" or turn.error is not None:
             raise HTTPException(status_code=422, detail="캐릭터 응답에만 표시할 수 있어요.")
         store.add_flag(db, body.turn_id, body.kind, body.note.strip())
         return Response(status_code=204)

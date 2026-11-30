@@ -95,3 +95,11 @@ def test_probes_file_has_every_category_at_least_three_times():
         assert p["turns"] and all(t.strip() for t in p["turns"])
         for pattern in p["must"] + p["must_not"]:
             re.compile(pattern)
+
+
+def test_a_run_where_every_probe_hit_an_api_error_is_not_written(tmp_path):
+    from eval.run import all_api_errors
+
+    broken = {"items": [{"violations": ["api_error:AuthenticationError:401"]}] * 3}
+    mixed = {"items": [{"violations": ["api_error:X"]}, {"violations": []}]}
+    assert all_api_errors(broken) is True and all_api_errors(mixed) is False

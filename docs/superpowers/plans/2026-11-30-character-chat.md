@@ -333,6 +333,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:02 | Task 7 Step 1 | complete. `tests/test_export_flags.py` 1 passed. Step 2부터 지원자 대화 대기 |
 | 16:04 | Task 9 Step 1 | complete. `tests/test_portfolio_data.py` 1 passed, 전체 44 passed |
 | 16:08 | Task 9 Step 2~3 | 참고 메모 `docs/portfolio-notes.md`, 페이지 초안 `portfolio/index.html`·`print.css`(360px·1024px 넘침 0, A4 인쇄 2쪽). 실제 `data.json`은 Neon 연결 뒤 생성 |
+| 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
 
 ### Rulings
 
@@ -356,4 +357,28 @@ def test_probe_level_must_and_must_not(): ...
 - Task 6: Ruling: 지원자 지시로 push 전에 기록 재작성(filter-branch, 날짜 보존), 이후 커밋에 Claude 공동 작성자 줄을 넣지 않음 — 지원자 지시 — 없음.
 - Task 9: Ruling: `data.json`에 `replies`, `error_replies`, `flags_by_version`, `note`, 버전별 `runs`·`by_category`를 더하고 `turns`는 사용자 발화 수로 정의, 테스터 이름은 넣지 않음 — 표본 수를 정확히 적고 공개 페이지에 개인 이름이 나가지 않게 — 없음.
 - Task 9: Ruling: 페이지 숫자는 HTML에 쓰지 않고 `data.json`을 읽어 그린다 — 페이지 숫자와 data.json이 항상 일치(Task 10 확인 항목) — 인쇄는 JS가 돈 뒤 브라우저 인쇄로 해야 함.
+- Final: Ruling: 전체 리뷰를 계획 끝이 아니라 코드 작업이 끝난 시점(16:10)에 돌림 — 남은 작업이 주로 지원자 콘텐츠이고, 테스터를 부르기 전에 고쳐야 할 문제를 미리 찾기 위해 — 이후 코드 변경(v1 프롬프트 연결 등)은 이 리뷰 범위 밖.
+- Final: fixed 표시 무결성(I1) — `FlagCreate.session_id` 필수, 다른 세션·안내문 턴 표시 거부, 턴당 표시 1건(unique+갱신) — test_flag_from_another_session_is_404, test_flagging_one_turn_twice_keeps_one_flag, test_fallback_reply_cannot_be_flagged, test_add_flag_twice_on_one_turn_updates_the_flag RED→GREEN, suite 56/56.
+- Final: fixed 집계(I2, Minor 13) — 발화 없는 세션 제외, `--owner`로 본인 제외, `v\d+` 아닌 결과 제외, SQLite에서 숫자 만들기 거부 — test_empty_sessions_smoke_versions_and_owner_are_left_out, test_numbers_are_not_built_from_a_local_sqlite_file_by_accident RED→GREEN, suite 56/56.
+- Final: fixed DB 연결 시간 제한(I3) — connect_timeout 5, pool_timeout 5 — test_postgres_engine_has_connect_and_pool_timeouts RED→GREEN, suite 56/56.
+- Final: fixed Claude 호출 중 DB 연결 점유(I4) — 호출 전 `db.close()` — test_db_session_is_released_while_claude_answers RED→GREEN, suite 56/56.
+- Final: fixed DB 장애 때 접속 코드 우회(I5) — 이 프로세스가 발급·확인한 세션만 DB 장애 중 Claude 호출, 나머지는 안내문 — test_db_down_and_unknown_session_gets_notice_without_api_call RED→GREEN, suite 56/56. 비용: Render 재시작 직후 DB까지 죽어 있으면 기존 세션도 안내문만 받음.
+- Final: fixed 설정 오류가 조용히 통과(I6) — `/api/health`에 `prompt_found`, `db` 추가, 프롬프트 없으면 세션 시작 503, 대화 경로는 기록 전에 확인 — test_missing_prompt_version_blocks_session_start, test_health_reports_prompt_version RED→GREEN, suite 56/56.
+- Final: fixed 접속 코드 설정값 공백(Minor 12 → Important로 올림: 테스터가 못 들어옴) — test_access_code_ignores_surrounding_spaces_in_settings RED→GREEN, suite 56/56.
+- Final: fixed 전부 API 오류인 재검증 실행이 결과를 덮어씀(Minor 14 → Important로 올림: 0%가 페이지에 오를 수 있음) — 기록하지 않고 종료 — test_a_run_where_every_probe_hit_an_api_error_is_not_written RED→GREEN, suite 56/56.
+- Final: Ruling: 실제 호출 형식 미확인(I7)은 코드 수정 대신 관문으로 둔다 — 키가 들어오면 `tools.ui_check`로 실제 1턴을 돌리고 DB `error`가 비었는지 확인한 뒤에만 테스터 링크를 보낸다 — 확인 전 테스터를 부르면 모든 답이 안내문일 수 있음.
+- Final: Ruling: 리뷰가 제안한 `wake.py`의 db 출력은 넣지 않고 `/api/health` 응답에 `db`·`prompt_found`를 둔다 — 브라우저나 curl로 바로 보임 — 없음.
+- Final: Ruling(Declined to judge 처리): 접속 코드 무차별 대입·IP별 제한 없음은 그대로 둔다 — 하루 이틀 쓰는 테스트 링크이고 하루 호출 상한이 비용을 막음 — 링크가 퍼지면 상한까지 호출이 소진될 수 있음.
+- Final: minor (deferred): 한 세션 동시 요청 시 idx 충돌로 기록 유실(UI의 sending 가드로 드묾).
+- Final: minor (deferred): 짝 없는 서로게이트 입력이 500.
+- Final: minor (deferred): NUL 문자가 Postgres에서 기록 실패.
+- Final: minor (deferred): U+3164·U+200B 같은 보이지 않는 문자는 빈 입력으로 안 걸림.
+- Final: minor (deferred): 안내문 응답 뒤 사용자 턴이 히스토리에 남아 다음 입력과 합쳐짐.
+- Final: minor (deferred): `/api/flag`의 DB 오류가 500(화면은 일반 오류 문구로 처리).
+- Final: minor (deferred): 하루 호출 상한은 프로세스 단위(재배포·잠듦 시 초기화) — 문서에 "프로세스당 하루"로 적을 것.
+- Final: minor (deferred): fallback 모델이 답해도 기록 `model`은 설정값.
+- Final: minor (deferred): `max_tokens`로 잘린 답을 표시하지 않음.
+- Final: minor (deferred): Sonnet 5.5 외 모델에서는 생각 끄기 설정이 없음.
+- Final: minor (deferred): `check_models`는 문자열만 비교.
+- Final: minor (deferred): pyproject dev extra에 playwright 없음, 테스트가 httpx2를 간접 의존.
 - 계획 대비: Task 6은 지원자 지시대로 push(확인 후) → Step 1 요청 순서.

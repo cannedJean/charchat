@@ -81,7 +81,7 @@ function openFlag(li, btn, turnId) {
     save.textContent = "남기는 중…";
     const note = panel.querySelector(".flag-note").value.trim();
     try {
-      const { status, data } = await post("/api/flag", { turn_id: turnId, kind, note });
+      const { status, data } = await post("/api/flag", { session_id: sessionId, turn_id: turnId, kind, note });
       if (status !== 204) throw new Error(detail(data, "표시를 남기지 못했어요."));
       panel.remove();
       btn.remove();
