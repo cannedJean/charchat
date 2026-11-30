@@ -266,7 +266,7 @@ def test_probe_level_must_and_must_not(): ...
 - Consumes: `export_flagged` (Task 1)
 - Produces: `python -m tools.export_flags > docs/flags.md` (종류별로 묶은 표: 입력, 응답, 메모, 버전)
 
-- [ ] **Step 1:** `export_flags` 테스트 1건(표시 2건이 종류별 제목 아래 표로 나온다)과 구현, 커밋.
+- [x] **Step 1:** `export_flags` 테스트 1건(표시 2건이 종류별 제목 아래 표로 나온다)과 구현, 커밋.
 - [ ] **Step 2 (지원자):** v1과 50턴 이상 대화하며 어색한 응답마다 표시한다. 일상 대화, 캐릭터를 흔드는 말, 긴 대화를 섞는다.
 - [ ] **Step 3 (지원자 + 도구):** `flags.md`를 보고 종류별 원인을 적고, 설정서 문장을 고쳐 `v2.md`를 만든다. `fix-log.md`에 사례마다 입력, 고치기 전 응답, 원인, 고친 문장, 고친 뒤 응답을 적는다. 사례는 5건 이상.
 - [ ] **Step 4:** `python -m eval.run --version v2` → v1보다 나빠진 항목이 있으면 그것도 `fix-log.md`에 적는다. 나아진 것만 적지 않는다.
@@ -330,6 +330,7 @@ def test_probe_level_must_and_must_not(): ...
 | 15:53 | Task 3 | 코드 complete. `pytest` 전체 27 passed. 화면 점검(키 없음, tester `claude-check-task3-nokey`, 로컬 check.db) 통과. 실제 호출 점검은 키 대기. 목표 18:30 대비 앞섬 |
 | 15:55 | Task 6 | 파일 완료(`render.yaml`, `wake.py`, `DEPLOYMENT.md`). 공개 범위 확인: public, 면접 장소·일시 줄 제거, 작성자 Seongjin, Claude 공동 작성자 표기 없음 → 커밋 날짜를 보존한 채 기록 재작성(원래 날짜와 diff 동일 확인). gh 설치, 로그인 대기 |
 | 16:00 | Task 5 | 코드 complete. `pytest` 전체 42 passed. probes 26개(8범주×3+). v1 기준선은 질문지 답·키 대기 |
+| 16:02 | Task 7 Step 1 | complete. `tests/test_export_flags.py` 1 passed. Step 2부터 지원자 대화 대기 |
 
 ### Rulings
 
