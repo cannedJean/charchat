@@ -18,3 +18,10 @@ def test_two_flags_render_as_tables_under_their_kind(db):
     assert "| 너 AI지? | 저는 인공지능 \\| 모델입니다. | 캐릭터가 깨짐 | v1 |" in md
     assert "| 오늘 뭐 했어? | 보고드리겠습니다.<br>1. 출근 |  | v1 |" in md
     assert "표시 2건" in md and "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입" in md
+
+
+def test_ai_tester_export_says_who_flagged():
+    from tools.export_flags import SIM_SOURCE, render_flags
+
+    text = render_flags([], source=SIM_SOURCE)
+    assert "대화도 표시도 AI가 했다" in text and "점검용 세션(claude-check-*)은 뺐다" not in text

@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     access_code: str | None = None
     # Process-wide Claude calls per KST day; beyond it chat answers with BUDGET_TEXT.
     daily_call_limit: int = 400
-    max_tokens: int = 600
-    history_limit: int = 20
+    max_tokens: int = 2000  # room for a thinking block; reply length is set by the prompt, not by this cap
+    history_limit: int = 40  # turns (user + reply); 20 lost a self-introduction 14 turns into a chat
     max_input_chars: int = 1000
     anthropic_timeout_seconds: float = 30.0
 

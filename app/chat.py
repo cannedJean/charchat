@@ -138,4 +138,6 @@ async def reply(
     if not text:
         logger.warning("chat empty answer stop_reason=%s", response.stop_reason)
         return ChatResult(FALLBACK_TEXT, f"empty:{response.stop_reason}")
+    if response.stop_reason == "max_tokens":
+        logger.warning("chat reply cut by max_tokens (%s)", settings.max_tokens)
     return ChatResult(text)
