@@ -96,7 +96,7 @@ async def reply(
     budget: DailyBudget,
     version: str | None = None,
 ) -> ChatResult:
-    system = load_prompt(version or settings.prompt_version)
+    system = load_prompt(version or settings.effective_prompt_version)
     if client is None:
         logger.warning("chat: ANTHROPIC_API_KEY is not configured")
         return ChatResult(FALLBACK_TEXT, "no_api_key")

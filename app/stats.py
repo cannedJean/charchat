@@ -50,6 +50,27 @@ def _versions(results_dir: Path) -> list[dict]:
     return out
 
 
+def _rating(results_dir: Path) -> list[dict]:
+    """Latest run per recorded rating version (eval/results/rating/), with how many runs exist."""
+    rd = results_dir / "rating"
+    if not rd.is_dir():
+        return []
+    runs: dict[str, int] = {}
+    if (rd / "runs.jsonl").exists():
+        for line in (rd / "runs.jsonl").read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                v = json.loads(line)["version"]
+                runs[v] = runs.get(v, 0) + 1
+    out = []
+    for p in sorted(rd.glob("*.json")):
+        r = json.loads(p.read_text(encoding="utf-8"))
+        if "level" in r:
+            out.append({"version": r["version"], "level": r["level"], "passed": r["passed"], "total": r["total"],
+                        "by_category": r.get("by_category", {}), "run_at": r.get("run_at"),
+                        "runs": runs.get(r["version"], 1)})
+    return out
+
+
 def build_data(db: Session, results_dir: Path = RESULTS_DIR, owners: tuple[str, ...] = (),
                ai_tester_path: Path = AI_TESTER_PATH) -> dict:
     owner_names = {o.strip() for o in owners if o.strip()}
@@ -82,6 +103,7 @@ def build_data(db: Session, results_dir: Path = RESULTS_DIR, owners: tuple[str, 
         "flags_by_version": {v: n for v in sorted(set(version_of.values()))
                              if (n := sum(1 for f in flags if version_of.get(f.turn_id) == v))},
         "versions": _versions(results_dir),
+        "rating": _rating(results_dir),  # rating-level runs (eval/rating_run.py), apart from the 30-question table
         # Simulated chats (not people): kept apart so the page can never add them to usage.
         "ai_tester": json.loads(ai_tester_path.read_text(encoding="utf-8")) if ai_tester_path.exists() else None,
     }

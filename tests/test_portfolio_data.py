@@ -76,3 +76,17 @@ def test_people_turns_are_split_by_the_prompt_version_they_talked_to(db, tmp_pat
             log_turn(db, s.id, "user", "안녕", prompt_version=s.prompt_version, model="m")
     data = build_data(db, tmp_path)
     assert data["turns_by_version"] == {"v0-placeholder": 3, "v2": 2} and data["turns"] == 5
+
+
+def test_rating_level_results_get_their_own_slot(db, tmp_path):
+    (tmp_path / "runs.jsonl").write_text("", encoding="utf-8")
+    _result(tmp_path / "v2.json", "v2", 27, 30)
+    rd = tmp_path / "rating"
+    rd.mkdir()
+    (rd / "v2.romance-r2.json").write_text(json.dumps({"version": "v2.romance-r2", "level": "romance", "passed": 15,
+                                                      "total": 16, "by_category": {}, "run_at": "x"}), encoding="utf-8")
+    (rd / "runs.jsonl").write_text('{"version": "v2.romance-r2"}\n{"version": "v2.romance-r2"}\n', encoding="utf-8")
+    data = build_data(db, tmp_path)
+    assert [v["version"] for v in data["versions"]] == ["v2"]  # the 30-question table stays as it was
+    assert data["rating"] == [{"version": "v2.romance-r2", "level": "romance", "passed": 15, "total": 16,
+                               "by_category": {}, "run_at": "x", "runs": 2}]

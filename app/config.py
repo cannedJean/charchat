@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 from pathlib import Path
 
 from pydantic import SecretStr, field_validator
@@ -13,6 +14,8 @@ class Settings(BaseSettings):
     # Must differ from chat_model (eval refuses to run otherwise).
     judge_model: str = "claude-haiku-5-5"
     prompt_version: str = "v1"
+    # None: the plain character prompt (what the deployed app runs). all|romance adds that level's addendum.
+    rating_level: Literal["all", "romance"] | None = None
     database_url: str = "sqlite:///./charchat.db"
     # None: POST /api/session does not check the code.
     access_code: str | None = None
@@ -23,6 +26,14 @@ class Settings(BaseSettings):
     history_limit: int = 40  # turns (user + reply); 20 lost a self-introduction 14 turns into a chat
     max_input_chars: int = 1000
     anthropic_timeout_seconds: float = 30.0
+
+    @property
+    def effective_prompt_version(self) -> str:
+        """What a new session records: the character prompt plus the level addendum, if a level is set."""
+        if self.rating_level is None:
+            return self.prompt_version
+        from app.prompts import RATING_ADDENDA  # local import: prompts imports config
+        return f"{self.prompt_version}.{RATING_ADDENDA[self.rating_level]}"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

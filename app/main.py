@@ -90,7 +90,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
 
     @app.get("/api/health")
     def health(request: Request):
-        version = request.app.state.settings.prompt_version
+        version = request.app.state.settings.effective_prompt_version
         # prompt_found / db make a missing PROMPT_VERSION or DATABASE_URL visible to tools/wake.py.
         return {"ok": True, "prompt_version": version, "prompt_found": prompt_exists(version),
                 "db": request.app.state.db_engine.dialect.name}
@@ -102,13 +102,13 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
             (body.code or "").strip().encode(), s.access_code.encode()
         ):
             raise HTTPException(status_code=401, detail="접속 코드가 맞지 않아요.")
-        if not prompt_exists(s.prompt_version):
-            logger.error("prompt version not found: %s", s.prompt_version)
+        if not prompt_exists(s.effective_prompt_version):
+            logger.error("prompt version not found: %s", s.effective_prompt_version)
             raise HTTPException(status_code=503, detail="캐릭터 설정을 불러오지 못했어요.")
         _ensure_schema(request.app)
         tester = (body.tester or "").strip() or None
         try:
-            session = store.create_session(db, tester, s.prompt_version)
+            session = store.create_session(db, tester, s.effective_prompt_version)
         except SQLAlchemyError as exc:
             logger.warning("db create_session failed: %s", type(exc).__name__)
             raise HTTPException(status_code=503, detail="잠시 뒤에 다시 시작해 주세요.")
@@ -129,7 +129,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
 
         known = request.app.state.known_sessions
         db_ok = True
-        version = s.prompt_version
+        version = s.effective_prompt_version
         past: list[dict] = []
         try:
             session = await run_in_threadpool(store.get_session, db, body.session_id)
@@ -203,6 +203,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
             raise HTTPException(status_code=503, detail="잠시 뒤에 다시 열어 주세요.")
         data["source"] = f"{request.app.state.db_engine.dialect.name} (live)"
         data["deployed_version"] = s.prompt_version
+        data["deployed_rating"] = s.rating_level
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
     @app.get("/portfolio", include_in_schema=False)

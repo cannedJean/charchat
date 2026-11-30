@@ -11,13 +11,32 @@ class PromptNotFound(Exception):
     pass
 
 
+RATING_DIR = PROMPTS_DIR / "rating"
+# Current addendum per rating level. A recorded version is "<character>.<addendum>", e.g. "v2.romance-r2":
+# changing an addendum gets a new revision so DB rows and result files never mix two texts under one name.
+RATING_ADDENDA = {"all": "all-r2", "romance": "romance-r3"}
+
+
+def _read(path) -> str:
+    if not path.is_file():
+        raise PromptNotFound(path.stem)
+    return path.read_text(encoding="utf-8").strip()
+
+
 def load_prompt(version: str) -> str:
     if not _VERSION.match(version or "") or ".." in version:
         raise PromptNotFound(version)
-    path = PROMPTS_DIR / f"{version}.md"
-    if not path.is_file():
-        raise PromptNotFound(version)
-    return path.read_text(encoding="utf-8").strip()
+    base, _, addendum = version.partition(".")
+    text = _read(PROMPTS_DIR / f"{base}.md")
+    if addendum:
+        text += "\n\n" + _read(RATING_DIR / f"{addendum}.md")
+    return text
+
+
+def rating_of(version: str) -> str | None:
+    """Rating level a recorded version was run at (None: the plain character prompt)."""
+    _, _, addendum = (version or "").partition(".")
+    return addendum.rsplit("-r", 1)[0] if addendum else None
 
 
 def prompt_exists(version: str) -> bool:
