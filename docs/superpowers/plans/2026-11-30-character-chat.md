@@ -115,8 +115,8 @@ def test_export_flagged_pairs_reply_with_user_input(db):
   - `DailyBudget.try_spend(limit: int) -> bool` (한국 시간 기준 날짜가 바뀌면 초기화)
   - `async def reply(message: str, history: list[dict], *, settings: Settings, client, budget: DailyBudget, version: str | None = None) -> ChatResult`
 
-- [ ] **Step 1:** `claude-api` 스킬을 읽고 메시지 호출 형식과 오류 클래스를 확인한다.
-- [ ] **Step 2: 실패하는 테스트 작성** (가짜 클라이언트 사용)
+- [x] **Step 1:** `claude-api` 스킬을 읽고 메시지 호출 형식과 오류 클래스를 확인한다.
+- [x] **Step 2: 실패하는 테스트 작성** (가짜 클라이언트 사용)
 
 ```python
 async def test_reply_sends_system_prompt_and_history(fake_client, settings):
@@ -143,8 +143,8 @@ def test_load_prompt_missing_version_raises():
     ...  # pytest.raises(PromptNotFound)
 ```
 
-- [ ] **Step 3:** 실패 확인 → 구현 → `pytest tests/test_chat.py -v` 4건 통과
-- [ ] **Step 4:** 커밋 `feat: prompt loader and chat reply with budget and fallback`
+- [x] **Step 3:** 실패 확인 → 구현 → `pytest tests/test_chat.py -v` 4건 통과
+- [x] **Step 4:** 커밋 `feat: prompt loader and chat reply with budget and fallback`
 
 ---
 
@@ -325,6 +325,7 @@ def test_probe_level_must_and_must_not(): ...
 |---|---|---|
 | 15:41 | Task 4 Step 1 | `character/questionnaire.md` 작성, 지원자 답변 대기 |
 | 15:46 | Task 1 | complete. `pytest tests/test_db.py` 5 passed. 목표 16:10 대비 약 25분 앞섬 |
+| 15:47 | Task 2 | complete. `pytest tests/test_chat.py` 9 passed (계획 4건 + 오류 종류별·거절·키 없음). 목표 17:00 대비 앞섬 |
 
 ### Rulings
 
@@ -332,4 +333,7 @@ def test_probe_level_must_and_must_not(): ...
 - Task 1: Ruling: `Settings.anthropic_timeout_seconds=30.0` 추가 — Review Focus 1의 시간 초과를 다루려면 호출 시간 상한이 필요 — 틀리면 값만 조정.
 - Task 1: Ruling: 의존성을 `pyproject.toml`과 `requirements.txt` 두 곳에 같은 목록으로 둠 — 계획은 pyproject, Render 빌드와 jinju-hub는 requirements.txt — 두 목록이 어긋날 위험.
 - Task 1: Ruling: 마이그레이션 도구(alembic) 없이 시작 시 `create_all` — 표 3개짜리 하루 프로토타입 — 스키마를 바꾸면 Neon 표를 수동으로 고쳐야 함.
+- Task 2: Ruling: 대화 호출은 `client.beta.messages.create` + `fallbacks="default"`(beta `server-side-fallback-2026-07-01`), `output_config.effort="low"`, Sonnet 5.5일 때 `thinking={"type":"between_tools"}` — claude-api 스킬 기본값(거절 대비 fallback)과 jinju-hub 방식, `max_tokens=600`을 생각 토큰이 잡아먹지 않게 — 틀리면 답이 덜 다듬어질 수 있음(effort 조정).
+- Task 2: Ruling: 거절(`stop_reason=refusal`), 빈 응답, 키 없음도 FALLBACK_TEXT + `error` 기록 — Review Focus 1을 넓게 적용 — 없음.
+- Task 2: Ruling: 캐릭터 첫 메시지는 턴으로 기록하지 않고 시스템 프롬프트에 둔다 — Task 3 테스트가 "호출 1번에 Turn 2건, idx 0과 1"을 요구 — 첫 메시지를 모델이 모르면 맥락이 어긋날 수 있으니 v1 프롬프트에 첫 메시지를 적는다.
 - 계획 대비: Task 6은 지원자 지시대로 push(확인 후) → Step 1 요청 순서.

@@ -1,0 +1,65 @@
+import anthropic
+import httpx2
+import pytest
+
+from app.chat import BUDGET_TEXT, FALLBACK_TEXT, DailyBudget, reply
+from app.prompts import PromptNotFound, load_prompt
+from tests.conftest import FakeClaude
+
+
+async def test_reply_sends_system_prompt_and_history(fake_client, settings):
+    r = await reply("뭐해?", [{"role": "user", "content": "안녕"}, {"role": "assistant", "content": "왔어?"}],
+                    settings=settings, client=fake_client, budget=DailyBudget(), version="v0-placeholder")
+    call = fake_client.calls[0]
+    assert call["system"] == load_prompt("v0-placeholder")
+    assert call["messages"][-1] == {"role": "user", "content": "뭐해?"}
+    assert call["max_tokens"] == settings.max_tokens
+    assert call["model"] == settings.chat_model
+    assert r.error is None and r.text == "왔어?"
+
+
+async def test_reply_returns_fallback_on_api_error(failing_client, settings):
+    r = await reply("뭐해?", [], settings=settings, client=failing_client, budget=DailyBudget(),
+                    version="v0-placeholder")
+    assert r.text == FALLBACK_TEXT and r.error
+
+
+def _status_error(cls, status):
+    req = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+    return cls("x", response=httpx2.Response(status, request=req), body=None)
+
+
+@pytest.mark.parametrize("error", [
+    _status_error(anthropic.AuthenticationError, 401),
+    _status_error(anthropic.RateLimitError, 429),
+    _status_error(anthropic.InternalServerError, 500),
+    RuntimeError("unexpected"),
+])
+async def test_reply_returns_fallback_on_key_limit_and_server_errors(error, settings):
+    r = await reply("뭐해?", [], settings=settings, client=FakeClaude(error=error), budget=DailyBudget(),
+                    version="v0-placeholder")
+    assert r.text == FALLBACK_TEXT and r.error
+
+
+async def test_reply_returns_fallback_on_refusal_and_without_client(settings):
+    refused = await reply("뭐해?", [], settings=settings, client=FakeClaude(stop_reason="refusal"),
+                          budget=DailyBudget(), version="v0-placeholder")
+    no_client = await reply("뭐해?", [], settings=settings, client=None, budget=DailyBudget(),
+                            version="v0-placeholder")
+    assert refused.text == FALLBACK_TEXT and refused.error.startswith("refusal")
+    assert no_client.text == FALLBACK_TEXT and no_client.error == "no_api_key"
+
+
+async def test_reply_stops_at_daily_limit(fake_client, settings):
+    settings.daily_call_limit = 1
+    b = DailyBudget()
+    await reply("1", [], settings=settings, client=fake_client, budget=b, version="v0-placeholder")
+    r = await reply("2", [], settings=settings, client=fake_client, budget=b, version="v0-placeholder")
+    assert r.text == BUDGET_TEXT and len(fake_client.calls) == 1
+
+
+def test_load_prompt_missing_version_raises():
+    with pytest.raises(PromptNotFound):
+        load_prompt("v999-none")
+    with pytest.raises(PromptNotFound):
+        load_prompt("../README")

@@ -26,3 +26,48 @@ def db():
     finally:
         session.close()
         engine.dispose()
+
+
+class FakeMessages:
+    def __init__(self, owner):
+        self._owner = owner
+
+    async def create(self, **kwargs):
+        self._owner.calls.append(kwargs)
+        if self._owner.error is not None:
+            raise self._owner.error
+        return self._owner.response
+
+
+class FakeClaude:
+    """Stands in for AsyncAnthropic: records each beta.messages.create call."""
+
+    def __init__(self, text: str = "왔어?", *, stop_reason: str = "end_turn", error: Exception | None = None):
+        from types import SimpleNamespace
+
+        self.calls: list[dict] = []
+        self.error = error
+        self.response = SimpleNamespace(
+            content=[SimpleNamespace(type="text", text=text)], stop_reason=stop_reason, stop_details=None,
+        )
+        self.beta = SimpleNamespace(messages=FakeMessages(self))
+
+
+@pytest.fixture
+def settings():
+    from app.config import Settings
+
+    return Settings(_env_file=None, anthropic_api_key="test-key")
+
+
+@pytest.fixture
+def fake_client():
+    return FakeClaude()
+
+
+@pytest.fixture
+def failing_client():
+    import anthropic
+    import httpx2
+
+    return FakeClaude(error=anthropic.APITimeoutError(request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages")))
