@@ -179,7 +179,7 @@ def test_flag_unknown_kind_is_422(client): ...
 
 - [x] **Step 2:** 실패 확인 → `app/main.py` 구현 → 6건 통과
 - [x] **Step 3:** 화면 구현. 디자인은 `frontend-design` 스킬을 따른다. 모바일 폭 360px에서 가로 스크롤이 없어야 한다(테스터는 대부분 휴대폰으로 연다).
-- [ ] **Step 4:** (키 없는 경로만 확인함: 안내 문장·표시 저장·360px 넘침 0px. 실제 호출 확인은 `.env` 키 대기) `uvicorn app.main:app --reload`로 띄우고 `webapp-testing` 스킬로 세션 시작, 대화 1턴, 어색해요 표시 1건을 실제로 확인한다.
+- [x] **Step 4:** (16:30 로컬 실제 호출 확인: tester claude-check-task3, v0-placeholder, 대화 1턴 응답 정상, DB error 칸 비어 있음, 기록 모델 claude-sonnet-5-5, 표시 1건 저장, 360px 넘침 0) `uvicorn app.main:app --reload`로 띄우고 `webapp-testing` 스킬로 세션 시작, 대화 1턴, 어색해요 표시 1건을 실제로 확인한다.
 - [x] **Step 5:** (코드 커밋. Step 4 실제 호출 확인 뒤 기록 추가) 커밋 `feat: chat api and single-page chat ui with flagging`
 
 ---
@@ -335,6 +335,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:08 | Task 9 Step 2~3 | 참고 메모 `docs/portfolio-notes.md`, 페이지 초안 `portfolio/index.html`·`print.css`(360px·1024px 넘침 0, A4 인쇄 2쪽). 실제 `data.json`은 Neon 연결 뒤 생성 |
 | 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
 | 16:20 | Task 6 Step 2 | 지원자 확인(공개, 이메일 유지) 뒤 `gh repo create charchat --public` + push. 원격 커밋 날짜·작성자 확인. Step 1(Neon·Render) 지원자 대기 |
+| 16:30 | Task 3 Step 4 | 로컬 `.env` 키로 실제 호출 확인 통과(위 Step 4). 리뷰 I7(실제 호출 형식 미확인) 관문 통과: between_tools + effort low + fallbacks default 조합이 400 없이 응답. Neon·Render 생성은 별도 세션 deploy-setup에서 지원자와 진행 중 |
 
 ### Rulings
 
