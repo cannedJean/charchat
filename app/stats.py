@@ -71,6 +71,10 @@ def build_data(db: Session, results_dir: Path = RESULTS_DIR, owners: tuple[str, 
         "owner_excluded": bool(owner_names),
         "sessions": len(sessions),
         "turns": sum(1 for t in turns if t.role == "user"),
+        # Which prompt each person talked to: a deploy check on the placeholder prompt is not a chat with the character.
+        "turns_by_version": {v: n for v in sorted({x.prompt_version for x in sessions})
+                             if (n := sum(1 for t in turns if t.role == "user"
+                                          and t.session_id in {x.id for x in sessions if x.prompt_version == v}))},
         "owner_turns": sum(1 for t in turns if t.role == "user" and t.session_id in owner_ids),
         "replies": len(replies),
         "error_replies": sum(1 for t in replies if t.error),

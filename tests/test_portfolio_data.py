@@ -66,3 +66,13 @@ def test_pdf_page_count_skips_the_pages_tree():
 
     pdf = b"<< /Type /Pages /Count 3 >> << /Type /Page >> <</Type/Page/Parent 1 0 R>> << /Type /Page >>"
     assert pdf_page_count(pdf) == 3
+
+
+def test_people_turns_are_split_by_the_prompt_version_they_talked_to(db, tmp_path):
+    (tmp_path / "runs.jsonl").write_text("", encoding="utf-8")
+    smoke, real = create_session(db, "성진", "v0-placeholder"), create_session(db, "민지", "v2")
+    for s, n in ((smoke, 3), (real, 2)):
+        for _ in range(n):
+            log_turn(db, s.id, "user", "안녕", prompt_version=s.prompt_version, model="m")
+    data = build_data(db, tmp_path)
+    assert data["turns_by_version"] == {"v0-placeholder": 3, "v2": 2} and data["turns"] == 5
