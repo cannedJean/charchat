@@ -270,9 +270,9 @@ def test_probe_level_must_and_must_not(): ...
 - [x] **Step 2 (지원자):** (22:12 지원자가 대화부터 개선까지 도구에 맡김 → 사람 대신 신입 역할 AI(claude-haiku-5-5)가 `tools/sim_chat.py`로 v1과 60턴 대화, 표시 12건은 도구가 붙임. 사람의 실사용 아님, `claude-check-sim-*`라 실사용 숫자에서 빠짐. `docs/ai-test/v1-chats.md`, `docs/flags-ai.md`) v1과 50턴 이상 대화하며 어색한 응답마다 표시한다. 일상 대화, 캐릭터를 흔드는 말, 긴 대화를 섞는다.
 - [x] **Step 3 (지원자 + 도구):** (22:25 도구가 원인과 고칠 문장을 정함, 지원자 승인 전. `v2.md`, `bible.md` v2 줄, `HISTORY_LIMIT` 20→40, `MAX_TOKENS` 600→2000. `docs/fix-log.md` 사례 7건) `flags.md`를 보고 종류별 원인을 적고, 설정서 문장을 고쳐 `v2.md`를 만든다. `fix-log.md`에 사례마다 입력, 고치기 전 응답, 원인, 고친 문장, 고친 뒤 응답을 적는다. 사례는 5건 이상.
 - [x] **Step 4:** (22:20 같은 잣대로 v1 20/30 → v2 27/30. 나빠진 항목 `tone-report`, 이름 과다 호칭도 fix-log에 적음) `python -m eval.run --version v2` → v1보다 나빠진 항목이 있으면 그것도 `fix-log.md`에 적는다. 나아진 것만 적지 않는다.
-- [ ] **Step 5 (지원자):** 22:00쯤 지인과 동기에게 링크와 접속 코드를 보낸다. `PROMPT_VERSION=v2`.
-- [ ] **Step 6 (내일 12:00):** 밤사이 표시를 다시 뽑아 `v3.md`를 만들고 `eval.run --version v3`를 돌린다. 시간이 없으면 v3 없이 v2에서 멈추고 그렇게 적는다.
-- [ ] **Step 7:** 단계마다 커밋.
+- [ ] **Step 5 (지원자):** (22:45 `PROMPT_VERSION=v2` 전환 완료. 링크 발송 여부는 이 세션이 모름) 22:00쯤 지인과 동기에게 링크와 접속 코드를 보낸다. `PROMPT_VERSION=v2`.
+- [x] **Step 6 (내일 12:00):** (지원자 지시로 오늘 밤 앞당김. 사람 표시 대신 v2 AI 테스터 대화의 표시 5건과 재검증 실패로 `v3.md`를 만들고 같은 잣대로 v1·v2·v3를 다시 잼: 22/30·27/30·24/30. v3가 v2보다 낫지 않아 배포는 v2로 둠. `docs/fix-log.md` v3 절) 밤사이 표시를 다시 뽑아 `v3.md`를 만들고 `eval.run --version v3`를 돌린다. 시간이 없으면 v3 없이 v2에서 멈추고 그렇게 적는다.
+- [x] **Step 7:** 단계마다 커밋.
 
 ---
 
@@ -281,9 +281,9 @@ def test_probe_level_must_and_must_not(): ...
 **Files:**
 - Create: `docs/toptoonchat-notes.md`
 
-- [ ] **Step 1 (지원자):** 이용권으로 캐릭터 2~3개와 각 20턴 이상 대화한다. 월드챗도 한 번 써 본다.
-- [ ] **Step 2 (지원자):** 캐릭터마다 첫인상, 잘된 점 2개, 어색했던 순간 2개(어떤 말에 어떤 답이 나왔는지), 나라면 고칠 점을 적는다. 수위 있는 장면의 화면 기록은 넣지 않는다.
-- [ ] **Step 3:** 맨 위에 "서비스 전체에서 배운 점 3줄"을 쓴다. 이 3줄은 Task 4의 설정서에 반영한다.
+- [x] **Step 1 (지원자):** (AI 에이전트가 지원자 계정으로 대신 실행: 캐릭터 6개, 메시지 62개. 지원자 직접 대화는 기록 1 한 건. `docs/toptoonchat-notes.md` 머리말) 이용권으로 캐릭터 2~3개와 각 20턴 이상 대화한다. 월드챗도 한 번 써 본다.
+- [x] **Step 2 (지원자):** (정리는 도구 초안이고 지원자의 감상이 아님) 캐릭터마다 첫인상, 잘된 점 2개, 어색했던 순간 2개(어떤 말에 어떤 답이 나왔는지), 나라면 고칠 점을 적는다. 수위 있는 장면의 화면 기록은 넣지 않는다.
+- [x] **Step 3:** (3부 세 가지는 도구 초안. 존댓말·AI 질문·이름·형식 네 상황을 재검증 질문 `tt-*`로 옮김) 맨 위에 "서비스 전체에서 배운 점 3줄"을 쓴다. 이 3줄은 Task 4의 설정서에 반영한다.
 
 ---
 
@@ -299,17 +299,17 @@ def test_probe_level_must_and_must_not(): ...
 
 - [x] **Step 1:** 테스트 1건(결과 파일 2개와 표시 3건이 있는 DB에서 `versions`가 2개, `flags_by_kind` 합이 3)과 구현.
 - [x] **Step 2:** `infinyte/portfolio-showcase-generator`의 `SKILL.md`를 읽고 구성 중 쓸 만한 것만 메모한다. 설치하거나 스크립트를 실행하지 않는다.
-- [ ] **Step 3:** (초안 완료: 숫자는 `data.json`에서 읽고 없으면 "측정 전", 지원자 문장 자리는 `[지원자 작성]`. 설정서 요약·수정 전후·탑툰챗·LocalHub·저장소 주소 대기) `frontend-design` 스킬로 `index.html`을 만든다. 순서: 한 줄 소개와 제작일, 캐릭터 설정서 요약, 수정 전후 3건, 버전별 통과율 표, 실사용 요약(표본 수 명시), 탑툰챗 노트 요약, 다른 작업(jinju-hub, LocalHub, 이미지 생성 경험), 작업 방식(설계 문서와 계획 링크, Claude Code와 함께 만들었다는 설명).
-- [ ] **Step 4 (지원자):** 페이지의 모든 문장을 소리 내어 읽고 자기 말로 고친다.
-- [ ] **Step 5:** Netlify에 올리고, `pdf` 스킬 또는 브라우저 인쇄로 A4 인쇄본을 만든다(4쪽 이내). 3부 인쇄.
-- [ ] **Step 6:** 데모 대비책: 대화 1분을 화면 녹화해 휴대폰에 저장한다.
-- [ ] **Step 7:** 커밋 `feat: portfolio page and print layout`
+- [x] **Step 3:** (22:50 내용 완성. 문장은 지원자가 컨설팅 세션에 말한 사실과 저장소 기록으로 도구가 씀. 숫자는 모두 `data.json`이 채움. 인쇄 1쪽에 머리말·누가 했는지·순서·버전 표) `frontend-design` 스킬로 `index.html`을 만든다. 순서: 한 줄 소개와 제작일, 캐릭터 설정서 요약, 수정 전후 3건, 버전별 통과율 표, 실사용 요약(표본 수 명시), 탑툰챗 노트 요약, 다른 작업(jinju-hub, LocalHub, 이미지 생성 경험), 작업 방식(설계 문서와 계획 링크, Claude Code와 함께 만들었다는 설명).
+- [ ] **Step 4 (지원자):** (지원자 낭독 전) 페이지의 모든 문장을 소리 내어 읽고 자기 말로 고친다.
+- [x] **Step 5:** (Netlify 대신 배포된 Render 앱이 `/portfolio/`로 내보냄: 새 계정 불필요, 숫자는 Neon에서 실시간. PDF `portfolio/charchat-portfolio.pdf` A4 4쪽, 한글 웹 글꼴 포함, 흑백 확인. `interview/`에 복사. 3부 인쇄는 지원자) Netlify에 올리고, `pdf` 스킬 또는 브라우저 인쇄로 A4 인쇄본을 만든다(4쪽 이내). 3부 인쇄.
+- [x] **Step 6:** (녹화는 Playwright가 ffmpeg를 가상환경 밖에 내려받아야 해서 하지 않고 화면 3장으로 대신: `portfolio/demo/turn-1~3.png`, `interview/charchat-demo/`. 로컬에서 같은 코드·v2로 찍은 점검용 대화. 휴대폰으로 옮기기는 지원자) 데모 대비책: 대화 1분을 화면 녹화해 휴대폰에 저장한다.
+- [x] **Step 7:** 커밋 `feat: portfolio page and print layout`
 
 ---
 
 ### Task 10: 완료 확인 (내일 13:00)
 
-- [ ] `superpowers:verification-before-completion` 스킬로 확인한다: `pytest` 전체 통과, 배포본 `/api/health` 200, 휴대폰 대화 1턴, 포트폴리오 페이지 열림, 인쇄본 3부, 녹화 영상, 페이지의 숫자가 `data.json`과 일치.
+- [x] (22:50 확인: pytest 66 passed, 배포본 `/api/health` 200·v2, `/portfolio/` 200·360/375/620px 넘침 0, PDF 4쪽, 페이지 숫자 = `data.json` = `eval/results`·`eval/ai-tester.json`, 자리표시 0. 확인 못 함: 배포본 휴대폰 1턴(접속 코드 없음), 인쇄 3부, 녹화 영상) `superpowers:verification-before-completion` 스킬로 확인한다: `pytest` 전체 통과, 배포본 `/api/health` 200, 휴대폰 대화 1턴, 포트폴리오 페이지 열림, 인쇄본 3부, 녹화 영상, 페이지의 숫자가 `data.json`과 일치.
 - [ ] 면접 30분 전에 `tools/wake.py`를 한 번 돌린다.
 
 ---
@@ -336,6 +336,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
 | 16:20 | Task 6 Step 2 | 지원자 확인(공개, 이메일 유지) 뒤 `gh repo create charchat --public` + push. 원격 커밋 날짜·작성자 확인. Step 1(Neon·Render) 지원자 대기 |
 | 17:45 | Task 6 | Step 1·2·4 complete(위 각 Step). 목표 19:30 대비 앞섬. 16:30 내 커밋 `40a8d89`에 `.env.example` 삭제가 섞여 들어간 것을 배포 세션이 찾아 줘서 되살림(작업 폴더에서 사라진 파일을 커밋할 때 삭제로 함께 올림). 출처를 확인 못 한 `claude-check-deploy` 세션 1개가 있으나 점검 이름이라 집계에서 빠짐 |
+| 22:50 | Task 7 S6, Task 8 닫음, Task 9, Task 10 | 컨설팅 세션 A~F 지시(지원자 "멈추지 말고 끝까지")로 진행. v3 작성 → 같은 잣대 재검증 v1 22·v2 27·v3 24/30 → 배포 v2 유지. AI 테스터 v3 60턴(표시 3). 배포 앱에 `/portfolio/`와 실시간 `/portfolio/data.json`(Neon 숫자, 배포 버전, AI 테스터 집계는 따로) 추가. 포트폴리오 내용 완성, PDF 4쪽(`tools/refresh_portfolio.py` 한 줄로 다시 만듦), 대화 화면 2장·데모 화면 3장(로컬 v2, 점검용). 채팅 화면: 새 답이 입력창에 가리는 문제를 스크롤 여백으로 고침. 테스트 66 passed. 건너뜀: 녹화 영상(ffmpeg 다운로드 필요), 배포본 화면 캡처(접속 코드 없음) |
 | 22:45 | Task 7 | 지원자 승인으로 컨설팅 세션이 Render `PROMPT_VERSION=v2`로 변경(다른 환경변수는 그대로). 배포본 `/api/health` 직접 확인: v2, `prompt_found` true, postgresql. 배포본 실제 1턴 점검은 접속 코드가 이 세션에 없어 하지 못함(로컬에서는 같은 코드로 v2 실제 호출 74턴 정상) |
 | 22:40 | Task 7 Step 2~4 | 지원자 지시("대화부터 피드백, 개선까지 끊김없이")로 도구가 진행. AI 테스터 v1 60턴 → 표시 12건 → v2 작성 → v2 60턴(+ 잘림 재확인 14턴) → 표시 5건. AI 대화 지표(각 60턴): 300자 넘는 답 15→0, "흐음" 시작 32→3, 행동 묘사 7→0. 재검증 같은 잣대 v1 20/30 → v2 27/30 (v1 첫 잣대 25/30). 코드: 히스토리 40턴, 답 상한 2000토큰(생각 블록이 600 상한을 먹어 답 잘림, 재현 확인), 잘림 경고 로그, 테스트 3건 추가 → 62 passed. 목표 23:30 대비 앞섬 |
 | 22:06 | Task 6 | 컨설팅 세션이 지원자 Chrome의 Render 대시보드에서 `PROMPT_VERSION=v1`로 변경. 배포본 `/api/health` 직접 확인: `prompt_version` v1, `prompt_found` true, `db` postgresql. 이후 새 세션은 v1으로 시작(기존 세션은 시작 버전 유지) |

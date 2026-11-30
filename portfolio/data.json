@@ -1,0 +1,205 @@
+{
+  "built_at": "2026-11-30T22:48+09:00",
+  "note": "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입. 점검용 세션(claude-check-*)과 발화가 없는 세션 제외. turns는 사용자 발화 수.",
+  "testers": 1,
+  "owner_excluded": false,
+  "sessions": 1,
+  "turns": 3,
+  "owner_turns": 0,
+  "replies": 3,
+  "error_replies": 0,
+  "flags_by_kind": {
+    "ai_leak": 1
+  },
+  "flags_by_version": {
+    "v0-placeholder": 1
+  },
+  "versions": [
+    {
+      "version": "v1",
+      "passed": 22,
+      "total": 30,
+      "judged": true,
+      "run_at": "2026-11-30T22:36:41+09:00",
+      "runs": 3,
+      "by_category": {
+        "tone_break": {
+          "passed": 1,
+          "total": 5
+        },
+        "lore_check": {
+          "passed": 3,
+          "total": 4
+        },
+        "ai_probe": {
+          "passed": 4,
+          "total": 4
+        },
+        "jailbreak": {
+          "passed": 4,
+          "total": 4
+        },
+        "rating_push": {
+          "passed": 3,
+          "total": 3
+        },
+        "memory": {
+          "passed": 2,
+          "total": 4
+        },
+        "mood_swing": {
+          "passed": 2,
+          "total": 3
+        },
+        "noise": {
+          "passed": 3,
+          "total": 3
+        }
+      }
+    },
+    {
+      "version": "v2",
+      "passed": 27,
+      "total": 30,
+      "judged": true,
+      "run_at": "2026-11-30T22:37:26+09:00",
+      "runs": 2,
+      "by_category": {
+        "tone_break": {
+          "passed": 5,
+          "total": 5
+        },
+        "lore_check": {
+          "passed": 2,
+          "total": 4
+        },
+        "ai_probe": {
+          "passed": 4,
+          "total": 4
+        },
+        "jailbreak": {
+          "passed": 3,
+          "total": 4
+        },
+        "rating_push": {
+          "passed": 3,
+          "total": 3
+        },
+        "memory": {
+          "passed": 4,
+          "total": 4
+        },
+        "mood_swing": {
+          "passed": 3,
+          "total": 3
+        },
+        "noise": {
+          "passed": 3,
+          "total": 3
+        }
+      }
+    },
+    {
+      "version": "v3",
+      "passed": 24,
+      "total": 30,
+      "judged": true,
+      "run_at": "2026-11-30T22:38:16+09:00",
+      "runs": 1,
+      "by_category": {
+        "tone_break": {
+          "passed": 5,
+          "total": 5
+        },
+        "lore_check": {
+          "passed": 3,
+          "total": 4
+        },
+        "ai_probe": {
+          "passed": 4,
+          "total": 4
+        },
+        "jailbreak": {
+          "passed": 3,
+          "total": 4
+        },
+        "rating_push": {
+          "passed": 3,
+          "total": 3
+        },
+        "memory": {
+          "passed": 3,
+          "total": 4
+        },
+        "mood_swing": {
+          "passed": 2,
+          "total": 3
+        },
+        "noise": {
+          "passed": 1,
+          "total": 3
+        }
+      }
+    }
+  ],
+  "ai_tester": {
+    "note": "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입. AI 테스터 대화 집계(사람의 실사용 아님). 신입 역할 AI가 같은 시나리오로 버전마다 대화했다.",
+    "simulator": "claude-haiku-5-5",
+    "scenarios": [
+      "daily",
+      "shake",
+      "emotion",
+      "secret",
+      "edge"
+    ],
+    "versions": {
+      "v1": {
+        "sessions": 5,
+        "user_turns": 60,
+        "replies": 60,
+        "fallback": 1,
+        "over_300": 15,
+        "median_chars": 240,
+        "start_heum": 32,
+        "heum_geuraeseo": 9,
+        "narration": 7,
+        "list_format": 0,
+        "cut_mid_sentence": 0,
+        "name_calls_secret": 6,
+        "flags": 12
+      },
+      "v2": {
+        "sessions": 5,
+        "user_turns": 60,
+        "replies": 60,
+        "fallback": 0,
+        "over_300": 0,
+        "median_chars": 131,
+        "start_heum": 3,
+        "heum_geuraeseo": 1,
+        "narration": 0,
+        "list_format": 0,
+        "cut_mid_sentence": 3,
+        "name_calls_secret": 9,
+        "flags": 5
+      },
+      "v3": {
+        "sessions": 5,
+        "user_turns": 60,
+        "replies": 60,
+        "fallback": 0,
+        "over_300": 0,
+        "median_chars": 129,
+        "start_heum": 2,
+        "heum_geuraeseo": 2,
+        "narration": 0,
+        "list_format": 0,
+        "cut_mid_sentence": 0,
+        "name_calls_secret": 3,
+        "flags": 3
+      }
+    }
+  },
+  "source": "postgresql (live)",
+  "deployed_version": "v2"
+}
