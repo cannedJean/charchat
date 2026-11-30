@@ -1,0 +1,58 @@
+{
+  "note": "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입. AI 테스터 대화 집계(사람의 실사용 아님). 신입 역할 AI가 같은 시나리오로 버전마다 대화했다.",
+  "simulator": "claude-haiku-5-5",
+  "scenarios": [
+    "daily",
+    "shake",
+    "emotion",
+    "secret",
+    "edge"
+  ],
+  "versions": {
+    "v1": {
+      "sessions": 5,
+      "user_turns": 60,
+      "replies": 60,
+      "fallback": 1,
+      "over_300": 15,
+      "median_chars": 240,
+      "start_heum": 32,
+      "heum_geuraeseo": 9,
+      "narration": 7,
+      "list_format": 0,
+      "cut_mid_sentence": 0,
+      "name_calls_secret": 6,
+      "flags": 12
+    },
+    "v2": {
+      "sessions": 5,
+      "user_turns": 60,
+      "replies": 60,
+      "fallback": 0,
+      "over_300": 0,
+      "median_chars": 131,
+      "start_heum": 3,
+      "heum_geuraeseo": 1,
+      "narration": 0,
+      "list_format": 0,
+      "cut_mid_sentence": 3,
+      "name_calls_secret": 9,
+      "flags": 5
+    },
+    "v3": {
+      "sessions": 5,
+      "user_turns": 60,
+      "replies": 60,
+      "fallback": 0,
+      "over_300": 0,
+      "median_chars": 129,
+      "start_heum": 2,
+      "heum_geuraeseo": 2,
+      "narration": 0,
+      "list_format": 0,
+      "cut_mid_sentence": 0,
+      "name_calls_secret": 3,
+      "flags": 3
+    }
+  }
+}

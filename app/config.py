@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./charchat.db"
     # None: POST /api/session does not check the code.
     access_code: str | None = None
+    portfolio_owner: str | None = None  # your own tester name(s), comma separated: counted apart on /portfolio
     # Process-wide Claude calls per KST day; beyond it chat answers with BUDGET_TEXT.
     daily_call_limit: int = 400
     max_tokens: int = 2000  # room for a thinking block; reply length is set by the prompt, not by this cap

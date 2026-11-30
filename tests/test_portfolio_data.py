@@ -50,3 +50,12 @@ def test_numbers_are_not_built_from_a_local_sqlite_file_by_accident():
     with pytest.raises(SystemExit):
         check_source("sqlite:///./charchat.db", allow_sqlite=False)
     assert check_source("postgresql://u:p@ep-x.neon.tech/db", allow_sqlite=False) == "postgresql"
+
+
+def test_ai_tester_numbers_ride_along_apart_from_human_usage(db, tmp_path):
+    (tmp_path / "runs.jsonl").write_text("", encoding="utf-8")
+    ai = tmp_path / "ai-tester.json"
+    ai.write_text(json.dumps({"simulator": "claude-haiku-5-5", "versions": {"v1": {"user_turns": 60}}}), encoding="utf-8")
+    data = build_data(db, tmp_path, ai_tester_path=ai)
+    assert data["ai_tester"]["versions"]["v1"]["user_turns"] == 60
+    assert data["turns"] == 0  # AI tester chats never count as people's usage

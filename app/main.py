@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
@@ -17,9 +17,11 @@ from app.chat import FALLBACK_TEXT, DailyBudget, get_anthropic_client, reply
 from app.config import ROOT_DIR, Settings, get_settings
 from app.db import Base, build_engine, build_session_factory, get_db
 from app.prompts import PromptNotFound, load_first_message, prompt_exists
+from app.stats import build_data
 
 logger = logging.getLogger("charchat.api")
 STATIC_DIR = ROOT_DIR / "app" / "static"
+PORTFOLIO_DIR = ROOT_DIR / "portfolio"
 
 FlagKind = Literal["tone", "lore", "ai_leak", "repeat", "refusal", "other"]  # same as db.FLAG_KINDS
 
@@ -188,7 +190,26 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
     def index():
         return FileResponse(STATIC_DIR / "index.html")
 
+    @app.get("/portfolio/data.json", include_in_schema=False)
+    def portfolio_data(request: Request, db: Session = Depends(get_db)):
+        # The public portfolio reads its numbers live from this DB (counts only, no tester names).
+        s: Settings = request.app.state.settings
+        _ensure_schema(request.app)
+        owners = tuple(o for o in (s.portfolio_owner or "").split(",") if o.strip())
+        try:
+            data = build_data(db, owners=owners)
+        except SQLAlchemyError as exc:
+            logger.warning("portfolio numbers failed: %s", type(exc).__name__)
+            raise HTTPException(status_code=503, detail="잠시 뒤에 다시 열어 주세요.")
+        data["source"] = f"{request.app.state.db_engine.dialect.name} (live)"
+        return JSONResponse(data, headers={"Cache-Control": "no-store"})
+
+    @app.get("/portfolio", include_in_schema=False)
+    def portfolio_root():
+        return RedirectResponse("/portfolio/", status_code=308)
+
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    app.mount("/portfolio", StaticFiles(directory=PORTFOLIO_DIR, html=True), name="portfolio")
     return app
 
 

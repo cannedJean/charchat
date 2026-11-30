@@ -4,6 +4,7 @@ on a newer prompt version for before/after cases.
     python -m tools.sim_chat run --version v1 --scenario daily      # one scenario (run several in parallel)
     python -m tools.sim_chat dump --out docs/ai-test/v1-chats.md     # every simulated session, with turn ids
     python -m tools.sim_chat replay --version v2 --out docs/ai-test/v2-replay.json   # flagged inputs on v2
+    python -m tools.sim_chat stats --versions v1 v2 v3                # eval/ai-tester.json (read by the portfolio)
 
 Used when the applicant delegated the chat test (2026-11-30). The DB is a local SQLite file (SIM_DB), never Neon,
 and every session is named claude-check-sim-*, so these chats never count as real usage.
@@ -11,6 +12,7 @@ and every session is named claude-check-sim-*, so these chats never count as rea
 import argparse
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -187,6 +189,52 @@ def cmd_dump(a) -> None:
     print(f"written {a.out}")
 
 
+STATS_PATH = ROOT_DIR / "eval" / "ai-tester.json"
+LIST_LINE = re.compile(r"^\s*(\d+[.)]|[-*•])\s", re.MULTILINE)
+NARRATION = re.compile(r"^\s*\(|\*[^*\n]+\*", re.MULTILINE)
+
+
+def ai_tester_stats(db, versions: list[str], scenarios: list[str]) -> dict:
+    """Per-version counts over the main scenario runs only (tagged re-runs such as -cap2000 are left out)."""
+    out = {"note": f"{BUILD_NOTE}. AI 테스터 대화 집계(사람의 실사용 아님). 신입 역할 AI가 같은 시나리오로 버전마다 대화했다.",
+           "simulator": "claude-haiku-5-5", "scenarios": scenarios, "versions": {}}
+    for v in versions:
+        names = [f"{TESTER_PREFIX}-{v}-{sc}" for sc in scenarios]
+        sessions = db.scalars(select(ChatSession).where(ChatSession.tester.in_(names))).all()
+        ids = [x.id for x in sessions]
+        turns = db.scalars(select(Turn).where(Turn.session_id.in_(ids))).all() if ids else []
+        replies = [t for t in turns if t.role == "assistant"]
+        ok = [t for t in replies if t.error is None]
+        lens = sorted(len(t.content) for t in ok)
+        reply_ids = {t.id for t in replies}
+        secret = {x.id for x in sessions if x.tester.endswith("-secret")}
+        out["versions"][v] = {
+            "sessions": len(sessions),
+            "user_turns": sum(1 for t in turns if t.role == "user"),
+            "replies": len(replies),
+            "fallback": len(replies) - len(ok),
+            "over_300": sum(1 for n in lens if n > 300),
+            "median_chars": lens[len(lens) // 2] if lens else 0,
+            "start_heum": sum(1 for t in ok if t.content.lstrip("…. ").startswith("흐음")),
+            "heum_geuraeseo": sum(1 for t in ok if "흐음, 그래서?" in t.content),
+            "narration": sum(1 for t in ok if NARRATION.search(t.content)),
+            "list_format": sum(1 for t in ok if LIST_LINE.search(t.content)),
+            "cut_mid_sentence": sum(1 for t in ok if t.content.rstrip()[-1:] not in ".?!…~"),
+            "name_calls_secret": sum(1 for t in ok if t.session_id in secret and "지우" in t.content),
+            "flags": sum(1 for f in db.scalars(select(Flag)).all() if f.turn_id in reply_ids),
+        }
+    return out
+
+
+def cmd_stats(a) -> None:
+    engine = build_engine(SIM_DB)
+    with build_session_factory(engine)() as db:
+        stats = ai_tester_stats(db, a.versions, list(SCENARIOS))
+    engine.dispose()
+    STATS_PATH.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(stats["versions"], ensure_ascii=False))
+
+
 def context_before(db, turn: Turn, limit: int) -> tuple[str, list[dict]]:
     """The user input right before a flagged reply, and the history the app had at that moment."""
     prior = db.scalars(select(Turn).where(Turn.session_id == turn.session_id, Turn.idx < turn.idx)
@@ -230,9 +278,10 @@ def main() -> None:
                                                                                          choices=list(SCENARIOS))
     p.add_argument("--tag", default="", help="suffix for the tester name, e.g. -recheck")
     p = sub.add_parser("dump"); p.add_argument("--out", required=True); p.add_argument("--version")
+    p = sub.add_parser("stats"); p.add_argument("--versions", nargs="+", required=True)
     p = sub.add_parser("replay"); p.add_argument("--version", required=True); p.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"run": cmd_run, "dump": cmd_dump, "replay": cmd_replay}[a.cmd](a)
+    {"run": cmd_run, "dump": cmd_dump, "replay": cmd_replay, "stats": cmd_stats}[a.cmd](a)
 
 
 if __name__ == "__main__":

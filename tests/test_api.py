@@ -197,3 +197,18 @@ def test_fallback_reply_cannot_be_flagged(make_client, failing_client):
 def test_index_page_is_served_with_build_note(client):
     r = client.get("/")
     assert r.status_code == 200 and "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입" in r.text
+
+
+def test_portfolio_page_and_live_numbers_are_served(client):
+    # 공개 포트폴리오: 배포된 앱이 /portfolio/ 로 페이지를, /portfolio/data.json 으로 DB의 실시간 숫자를 낸다.
+    for tester, msg in (("민지", "안녕"), ("claude-check-shot", "점검")):
+        sid = _start(client, tester=tester)
+        client.post("/api/chat", json={"session_id": sid, "message": msg})
+    _start(client, tester="말없이 닫음")
+
+    page = client.get("/portfolio/")
+    assert page.status_code == 200 and "캐릭터" in page.text
+    data = client.get("/portfolio/data.json").json()
+    assert (data["sessions"], data["turns"], data["testers"]) == (1, 1, 1)
+    assert "민지" not in str(data) and data["source"].endswith("(live)")
+    assert client.get("/portfolio", follow_redirects=False).status_code in (307, 308)
