@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-11-30T23:36+09:00",
+  "built_at": "2026-12-01T00:02+09:00",
   "note": "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입. 점검용 세션(claude-check-*)과 발화가 없는 세션 제외. turns는 사용자 발화 수.",
   "testers": 1,
   "owner_excluded": false,
@@ -146,6 +146,82 @@
       }
     }
   ],
+  "rating_sets": {
+    "set21": {
+      "v2.all-r2": {
+        "level": "all",
+        "total": 21,
+        "passed_runs": [
+          18,
+          18,
+          20
+        ]
+      },
+      "v2.romance-r2": {
+        "level": "romance",
+        "total": 21,
+        "passed_runs": [
+          17,
+          20,
+          21
+        ]
+      },
+      "v2": {
+        "level": "all",
+        "total": 21,
+        "passed_runs": [
+          19,
+          19,
+          18
+        ]
+      },
+      "v2.romance-r1": {
+        "level": "romance",
+        "total": 21,
+        "passed_runs": [
+          19,
+          19,
+          17
+        ]
+      },
+      "v2.all-r1": {
+        "level": "all",
+        "total": 21,
+        "passed_runs": [
+          18,
+          20,
+          20
+        ]
+      },
+      "v2.romance-r3": {
+        "level": "romance",
+        "total": 21,
+        "passed_runs": [
+          20,
+          19,
+          21
+        ]
+      },
+      "v2.all-r3": {
+        "level": "all",
+        "total": 21,
+        "passed_runs": [
+          20,
+          21,
+          21
+        ]
+      },
+      "v2.romance-r4": {
+        "level": "romance",
+        "total": 21,
+        "passed_runs": [
+          20,
+          21,
+          21
+        ]
+      }
+    }
+  },
   "rating": [
     {
       "version": "v2.all-r1",
