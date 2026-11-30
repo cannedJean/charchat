@@ -148,6 +148,7 @@ table.tt2 th:nth-child(2) { width: 40%; }
   :root { --paper: #fff; --sheet: #f2f2f2; --ink: #111; --muted: #444; --line: #bbb; --pencil: #b3261e; --pending: #7a5a00; }
   body { font-size: 8.9pt; line-height: 1.4; }
   h2 + p, h2 + .hint { break-after: avoid; }
+  blockquote.first { display: none; }
   table.tt2 th:nth-child(1) { width: 19%; }
   table.tt2 th:nth-child(2) { width: 41%; }
   .page { max-width: none; padding: 0; }
@@ -163,12 +164,10 @@ table.tt2 th:nth-child(2) { width: 40%; }
   table.tt2, table.rate, table.rate-runs { font-size: 8.4pt; }
   table.tt2 th, table.tt2 td, table.rate th, table.rate td, table.rate-runs th, table.rate-runs td { padding: 2pt 4pt; }
   .case { padding: 7pt 9pt; margin: 6pt 0; border: 1px solid var(--line); }
-  .shot { flex: 0 0 38mm; }
+  .shot { flex: 0 0 26mm; }
   .two .stats { grid-template-columns: repeat(4, 1fr); }
   .works, .limits, .shot-text { font-size: 8.8pt; }
-  #how-h { display: none; }
-  section[aria-labelledby="how-h"] { border-top: 1px solid var(--line); margin-top: 6pt; padding-top: 4pt; }
-  section[aria-labelledby="how-h"] p { margin: 2pt 0; }
+  section[aria-labelledby="how-h"] { display: none; }
   .shot-row { gap: 10pt; }
   .stats { gap: 5pt; margin: 4pt 0; }
   .stats li { border: 1px solid var(--line); padding: 3pt 6pt; }
