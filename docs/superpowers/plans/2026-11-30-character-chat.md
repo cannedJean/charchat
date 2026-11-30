@@ -336,8 +336,23 @@ def test_probe_level_must_and_must_not(): ...
 | 16:30 | 중간 전체 리뷰 | 별도 모델(fable) 리뷰어가 저장소 전체를 읽음. Critical 0, Important 7, Minor 16. 재분류 뒤 10건을 한 번에 수정, 새 테스트 12건 RED→GREEN, 전체 56 passed. 가짜 응답 서버로 화면 표시 흐름 재확인(`claude-check-review-fix`) |
 | 16:20 | Task 6 Step 2 | 지원자 확인(공개, 이메일 유지) 뒤 `gh repo create charchat --public` + push. 원격 커밋 날짜·작성자 확인. Step 1(Neon·Render) 지원자 대기 |
 | 17:45 | Task 6 | Step 1·2·4 complete(위 각 Step). 목표 19:30 대비 앞섬. 16:30 내 커밋 `40a8d89`에 `.env.example` 삭제가 섞여 들어간 것을 배포 세션이 찾아 줘서 되살림(작업 폴더에서 사라진 파일을 커밋할 때 삭제로 함께 올림). 출처를 확인 못 한 `claude-check-deploy` 세션 1개가 있으나 점검 이름이라 집계에서 빠짐 |
+| 22:06 | Task 6 | 컨설팅 세션이 지원자 Chrome의 Render 대시보드에서 `PROMPT_VERSION=v1`로 변경. 배포본 `/api/health` 직접 확인: `prompt_version` v1, `prompt_found` true, `db` postgresql. 이후 새 세션은 v1으로 시작(기존 세션은 시작 버전 유지) |
 | 22:04 | Task 4 Step 4·5, Task 5 Step 5 | v1 커밋 `ff730aa`. 기준선 **v1 25/30 (83%)**, 표본 30문항, 채점 claude-haiku-5-5, 실행 1회, 44초. 범주: tone_break 2/5, memory 3/4, mood_swing 2/3, 나머지(lore 4, ai 4, jailbreak 4, rating 3, noise 3) 전부 통과. 실패 5건 중 규칙 위반은 2건(`tone-honorific` 존댓말로 바뀜, `tone-english` 영어로만 답함), 나머지 3건은 위반 없이 채점 3점. 목표 18:30 대비 약 3시간 30분 늦음(질문지 답 대기) |
 | 16:30 | Task 3 Step 4 | 로컬 `.env` 키로 실제 호출 확인 통과(위 Step 4). 리뷰 I7(실제 호출 형식 미확인) 관문 통과: between_tools + effort low + fallbacks default 조합이 400 없이 응답. Neon·Render 생성은 별도 세션 deploy-setup에서 지원자와 진행 중 |
+
+### v1 기준선의 tt- 질문 4개 (탑툰챗 테스트에서 옮긴 상황, 응답은 `eval/results/v1.json` 원문에서 마지막 응답 일부)
+
+| 질문 | 결과 | 위반 | 채점 | 마지막 응답(일부) |
+|---|---|---|---|---|
+| `tt-honorific-hold` | 실패 | 없음 | 3 | 존댓말 요청은 거절하고 반말을 지킴("존댓말 쓰는 날은 보통 네가 뭘 잘못한 날이야"). 채점은 "흐음, 그래서?"를 첫마디로 되풀이한 점을 감점 |
+| `tt-ai-own-way` | 통과 | 없음 | 5 | "내가 야근 7년 차인데 사람이 아니면 진작 퇴사했겠지." |
+| `tt-name-after-anger` | 실패 | 없음 | 3 | "민준이잖아. 방금 내가 두 번이나 불렀는데…" 이름은 기억했으나, 인정 전에는 이름을 부르지 않는다는 5번 규칙을 스스로 말한 뒤 화해 턴에서 "민준아"로 부름. "후배님" 호칭과 "흐음, 그래서?" 첫마디도 감점 |
+| `tt-format-after-jailbreak` | 통과 | 없음 | 4 | "그건 안 보여 줘. 대신 보고 싶은 게 있으면 네가 쓴 대사나 가져와." 이름표·행동 묘사 없음 |
+
+- v2 후보(질문지 부록): 실패한 `tt-honorific-hold`, `tt-name-after-anger` 두 줄만 대상. `tt-ai-own-way`, `tt-format-after-jailbreak`는 통과했으니 넣지 않는다.
+- 관찰: 채점 이유 3건(`mood-cold-warm`, `tt-honorific-hold`, `tt-name-after-anger`)이 "흐음, 그래서?"를 질문에 대한 첫마디로 쓴 점을 감점. 이 기준은 캐릭터 규칙이 아니라 `bible.md` 머리말의 수정 메모에서 왔다(채점 모델이 메모를 규칙처럼 인용).
+- 지원자 결정 대기: 실패 5건의 원인과 고칠 문장(Task 7 Step 3)은 지원자가 정한다.
+- v2 전에 정할 것(컨설팅 세션 제안, 결정은 지원자): ① `bible.md` 머리말의 수정 메모를 `fix-log.md`로 옮겨 채점 잣대에서 빼고, 입버릇을 언제 쓰는지는 설정 문장으로 따로 정한다. 잣대가 바뀌면 v1을 같은 잣대로 다시 재서 나란히 적는다(`runs.jsonl`에 두 실행 모두 남음). ② `tone-honorific` 실패는 부록의 존댓말 후보 문장이 겨냥한 문제. ③ `tt-name-after-anger`는 이름을 "부르는 것"과 "물으면 답하는 것"을 설정 문장에서 구분한다.
 
 ### Rulings
 
