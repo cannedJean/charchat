@@ -34,6 +34,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.6 var(--sans);
+  word-break: keep-all;
   -webkit-text-size-adjust: 100%;
 }
 

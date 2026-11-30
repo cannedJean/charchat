@@ -298,8 +298,8 @@ def test_probe_level_must_and_must_not(): ...
 - Produces: `python -m tools.build_portfolio_data` → `portfolio/data.json` `{built_at, testers, sessions, turns, flags_by_kind, versions: [{version, passed, total}]}`
 
 - [x] **Step 1:** 테스트 1건(결과 파일 2개와 표시 3건이 있는 DB에서 `versions`가 2개, `flags_by_kind` 합이 3)과 구현.
-- [ ] **Step 2:** `infinyte/portfolio-showcase-generator`의 `SKILL.md`를 읽고 구성 중 쓸 만한 것만 메모한다. 설치하거나 스크립트를 실행하지 않는다.
-- [ ] **Step 3:** `frontend-design` 스킬로 `index.html`을 만든다. 순서: 한 줄 소개와 제작일, 캐릭터 설정서 요약, 수정 전후 3건, 버전별 통과율 표, 실사용 요약(표본 수 명시), 탑툰챗 노트 요약, 다른 작업(jinju-hub, LocalHub, 이미지 생성 경험), 작업 방식(설계 문서와 계획 링크, Claude Code와 함께 만들었다는 설명).
+- [x] **Step 2:** `infinyte/portfolio-showcase-generator`의 `SKILL.md`를 읽고 구성 중 쓸 만한 것만 메모한다. 설치하거나 스크립트를 실행하지 않는다.
+- [ ] **Step 3:** (초안 완료: 숫자는 `data.json`에서 읽고 없으면 "측정 전", 지원자 문장 자리는 `[지원자 작성]`. 설정서 요약·수정 전후·탑툰챗·LocalHub·저장소 주소 대기) `frontend-design` 스킬로 `index.html`을 만든다. 순서: 한 줄 소개와 제작일, 캐릭터 설정서 요약, 수정 전후 3건, 버전별 통과율 표, 실사용 요약(표본 수 명시), 탑툰챗 노트 요약, 다른 작업(jinju-hub, LocalHub, 이미지 생성 경험), 작업 방식(설계 문서와 계획 링크, Claude Code와 함께 만들었다는 설명).
 - [ ] **Step 4 (지원자):** 페이지의 모든 문장을 소리 내어 읽고 자기 말로 고친다.
 - [ ] **Step 5:** Netlify에 올리고, `pdf` 스킬 또는 브라우저 인쇄로 A4 인쇄본을 만든다(4쪽 이내). 3부 인쇄.
 - [ ] **Step 6:** 데모 대비책: 대화 1분을 화면 녹화해 휴대폰에 저장한다.
@@ -332,6 +332,7 @@ def test_probe_level_must_and_must_not(): ...
 | 16:00 | Task 5 | 코드 complete. `pytest` 전체 42 passed. probes 26개(8범주×3+). v1 기준선은 질문지 답·키 대기 |
 | 16:02 | Task 7 Step 1 | complete. `tests/test_export_flags.py` 1 passed. Step 2부터 지원자 대화 대기 |
 | 16:04 | Task 9 Step 1 | complete. `tests/test_portfolio_data.py` 1 passed, 전체 44 passed |
+| 16:08 | Task 9 Step 2~3 | 참고 메모 `docs/portfolio-notes.md`, 페이지 초안 `portfolio/index.html`·`print.css`(360px·1024px 넘침 0, A4 인쇄 2쪽). 실제 `data.json`은 Neon 연결 뒤 생성 |
 
 ### Rulings
 
@@ -354,4 +355,5 @@ def test_probe_level_must_and_must_not(): ...
 - Task 5: Ruling: `rules.yaml`의 AI 패턴은 `AI` 대신 `(?<![A-Za-z])AI(?![A-Za-z])`로 쓴다 — 파이썬에서 한글도 단어 문자라 "AI야"를 ``가 못 잡음 — 없음.
 - Task 6: Ruling: 지원자 지시로 push 전에 기록 재작성(filter-branch, 날짜 보존), 이후 커밋에 Claude 공동 작성자 줄을 넣지 않음 — 지원자 지시 — 없음.
 - Task 9: Ruling: `data.json`에 `replies`, `error_replies`, `flags_by_version`, `note`, 버전별 `runs`·`by_category`를 더하고 `turns`는 사용자 발화 수로 정의, 테스터 이름은 넣지 않음 — 표본 수를 정확히 적고 공개 페이지에 개인 이름이 나가지 않게 — 없음.
+- Task 9: Ruling: 페이지 숫자는 HTML에 쓰지 않고 `data.json`을 읽어 그린다 — 페이지 숫자와 data.json이 항상 일치(Task 10 확인 항목) — 인쇄는 JS가 돈 뒤 브라우저 인쇄로 해야 함.
 - 계획 대비: Task 6은 지원자 지시대로 push(확인 후) → Step 1 요청 순서.

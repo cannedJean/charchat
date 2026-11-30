@@ -1,0 +1,87 @@
+:root {
+  --paper: #eef1f4;
+  --sheet: #ffffff;
+  --ink: #1d2433;
+  --muted: #5e6878;
+  --line: #cdd4dd;
+  --pencil: #c8322b;
+  --pending: #8a6d1f;
+  --serif: "Gowun Batang", "Nanum Myeongjo", serif;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161b26; --sheet: #1f2633; --ink: #e6e9ef; --muted: #a3acba; --line: #36404f;
+    --pencil: #ff6b61; --pending: #e0c070;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); word-break: keep-all; overflow-wrap: anywhere; }
+
+.page { max-width: 720px; margin: 0 auto; padding: 40px 16px 56px; }
+
+h1 { font-family: var(--serif); font-weight: 700; font-size: 1.9rem; line-height: 1.35; margin: 0 0 10px; }
+
+h2 { font-family: var(--serif); font-size: 1.3rem; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+.made { margin: 0 0 18px; color: var(--muted); }
+
+.scope { margin: 8px 0 0; }
+
+.hint { color: var(--muted); font-size: 0.92rem; margin: 6px 0; }
+
+.pending-text { color: var(--pending); font-style: normal; }
+
+.flow { padding-left: 1.4em; margin: 0; }
+
+.flow li { margin: 6px 0; }
+
+.flow b { font-weight: 600; margin-right: 0.4em; }
+
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 0.95rem; }
+
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+
+th { font-weight: 600; color: var(--muted); }
+
+.stats { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+
+.stats li { background: var(--sheet); padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; }
+
+.stats .num { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; }
+
+.stats .label { color: var(--muted); font-size: 0.85rem; }
+
+/* before / after: the one marked element on the page, like a proofreader's pencil */
+.case { background: var(--sheet); padding: 12px 14px; border-radius: 8px; margin: 12px 0; }
+
+.case .said { color: var(--muted); font-size: 0.9rem; margin: 0 0 6px; }
+
+.case .before { font-family: var(--serif); text-decoration: line-through; text-decoration-color: var(--pencil); text-decoration-thickness: 2px; margin: 0; }
+
+.case .after { font-family: var(--serif); margin: 6px 0 0; border-left: 3px solid var(--pencil); padding-left: 10px; }
+
+.case .why { font-size: 0.9rem; margin: 8px 0 0; }
+
+.works dt { font-weight: 600; margin-top: 12px; }
+
+.works dd { margin: 2px 0 0; }
+
+code { font-size: 0.9em; background: var(--sheet); padding: 1px 4px; border-radius: 4px; }
+
+.foot { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 480px) { h1 { font-size: 1.55rem; } }
+
+@media print {
+  @page { size: A4; margin: 16mm 15mm; }
+  :root { --paper: #fff; --sheet: #f3f5f8; --ink: #111; --muted: #555; --line: #ccc; --pencil: #b3261e; --pending: #7a5a00; }
+  body { font-size: 10.5pt; line-height: 1.6; }
+  .page { max-width: none; padding: 0; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 13pt; margin-top: 18pt; break-after: avoid; }
+  section, .case, table, .stats { break-inside: avoid; }
+}

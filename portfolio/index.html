@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>캐릭터 한 명을 고쳐 가며 키운 기록</title>
+  <meta name="description" content="오리지널 캐릭터 1종을 설계하고, 어색한 응답을 기록·수정·재검증한 프로토타입. 2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="intro">
+    <h1>캐릭터 한 명을 설계하고, 어색한 대답을 찾아 고친 기록</h1>
+    <p class="made">2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입</p>
+    <p class="pending-text">[지원자 작성] 이 작업을 왜 했는지 한두 문장.</p>
+    <p class="scope">혼자 만들었고, 코드는 Claude Code와 함께 썼습니다. <span class="pending-text">[지원자 확인] 캐릭터 설정, 대화 테스트, 어색한 응답 고르기는 직접 했습니다.</span></p>
+  </header>
+
+  <section aria-labelledby="flow-h">
+    <h2 id="flow-h">한 바퀴의 순서</h2>
+    <ol class="flow">
+      <li><b>설정</b> 질문지 12개에 답해 설정서와 첫 프롬프트(v1)를 만든다.</li>
+      <li><b>대화</b> 휴대폰 채팅 화면에서 직접, 그리고 지인 테스터가 대화한다. 모든 턴이 DB에 남는다.</li>
+      <li><b>표시</b> 어색한 대답마다 "어색해요"를 누르고 종류와 한 줄 메모를 남긴다.</li>
+      <li><b>수정</b> 표시를 종류별로 모아 원인을 적고, 설정서 문장을 고쳐 다음 버전 프롬프트를 만든다.</li>
+      <li><b>재검증</b> 캐릭터를 흔드는 질문 세트로 버전마다 같은 시험을 보고 통과율을 비교한다.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="char-h">
+    <h2 id="char-h">캐릭터 설정서 요약</h2>
+    <p class="pending-text">측정 전. 지원자의 질문지 답으로 설정서를 만든 뒤 채웁니다.</p>
+  </section>
+
+  <section aria-labelledby="fix-h">
+    <h2 id="fix-h">고치기 전과 후</h2>
+    <p class="hint">실제 대화에서 표시된 대답과, 설정 문장을 고친 뒤 같은 말에 나온 대답입니다.</p>
+    <div id="fixes"><p class="pending-text">측정 전. fix-log.md에 사례가 쌓이면 3건을 옮깁니다.</p></div>
+  </section>
+
+  <section aria-labelledby="ver-h">
+    <h2 id="ver-h">버전별 재검증 통과율</h2>
+    <p class="hint">같은 질문 세트를 버전마다 돌린 결과입니다. 통과는 규칙 위반 0건이고, 다른 모델이 매긴 일관성 점수가 5점 중 4점 이상인 경우입니다.</p>
+    <div id="versions"><p class="pending-text">측정 전</p></div>
+  </section>
+
+  <section aria-labelledby="use-h">
+    <h2 id="use-h">실제로 써 본 기록</h2>
+    <div id="usage"><p class="pending-text">측정 전</p></div>
+  </section>
+
+  <section aria-labelledby="tt-h">
+    <h2 id="tt-h">탑툰챗을 써 보고 적은 것</h2>
+    <p class="pending-text">[지원자 작성] 서비스 전체에서 배운 점 3줄.</p>
+  </section>
+
+  <section aria-labelledby="other-h">
+    <h2 id="other-h">다른 작업</h2>
+    <dl class="works">
+      <dt>jinju-hub</dt>
+      <dd>진주 관광 정보(장소, 축제, 날씨, 게시판)와 그 데이터에 근거해 답하는 안내 챗봇. Vue 3, FastAPI, SQLAlchemy, Claude API. <span class="pending-text">[지원자 다듬기]</span></dd>
+      <dt>LocalHub</dt>
+      <dd class="pending-text">[지원자 작성]</dd>
+      <dt>이미지 생성</dt>
+      <dd class="pending-text">[지원자 작성] 써 본 로컬 이미지 도구 이름과 한 일.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">작업 방식</h2>
+    <p>설계 문서를 먼저 쓰고, 그 문서로 작업 계획을 세운 뒤, 테스트를 먼저 쓰는 방식으로 Claude Code와 함께 구현했습니다. 설계 문서, 계획, 진행 기록은 저장소의 <code>docs/superpowers/</code>에 그대로 있습니다.</p>
+    <p class="pending-text">저장소 주소: GitHub에 올린 뒤 채움</p>
+  </section>
+
+  <footer class="foot">
+    <p>2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입. 이 페이지의 숫자는 저장소의 DB와 <code>eval/results/</code>에서 뽑은 <code>data.json</code>만 씁니다.</p>
+    <p id="built"></p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+(async () => {
+  let data = null;
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    if (res.ok) data = await res.json();
+  } catch (_) { data = null; }
+  if (!data) return;
+
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  document.getElementById("built").textContent = `숫자를 뽑은 시각: ${data.built_at}`;
+
+  if (data.versions && data.versions.length) {
+    const table = el("table");
+    const head = table.createTHead().insertRow();
+    ["버전", "통과 / 질문 수", "통과율", "채점", "실행 횟수"].forEach((h) => head.appendChild(el("th", h)));
+    const body = table.createTBody();
+    data.versions.forEach((v) => {
+      const r = body.insertRow();
+      [v.version, `${v.passed} / ${v.total}`, v.total ? `${Math.round((100 * v.passed) / v.total)}%` : "-",
+       v.judged ? "규칙 + 채점" : "규칙만", String(v.runs)].forEach((c) => r.insertCell().textContent = c);
+    });
+    const box = document.getElementById("versions");
+    box.replaceChildren(table, el("p", `표본: 재검증 질문 ${data.versions[0].total}개. 질문 수가 작아 한두 문항 차이로 비율이 크게 움직입니다.`, "hint"));
+  }
+
+  const flags = Object.values(data.flags_by_kind || {}).reduce((a, b) => a + b, 0);
+  if (data.sessions > 0) {
+    const ul = el("ul", null, "stats");
+    [["테스터", `${data.testers}명`], ["대화 세션", `${data.sessions}개`], ["사용자 발화", `${data.turns}턴`],
+     ["어색해요 표시", `${flags}건`]].forEach(([k, v]) => {
+      const li = el("li"); li.append(el("span", v, "num"), el("span", k, "label")); ul.appendChild(li);
+    });
+    const kinds = { tone: "말투", lore: "설정", ai_leak: "AI처럼 말함", repeat: "반복", refusal: "괜한 거절", other: "기타" };
+    const parts = Object.entries(data.flags_by_kind || {}).map(([k, n]) => `${kinds[k] || k} ${n}건`);
+    const box = document.getElementById("usage");
+    box.replaceChildren(ul, el("p", `표시 종류: ${parts.join(", ") || "없음"}. 표본이 작아 경향을 보여줄 뿐 일반화하지 않습니다. 도구가 동작 확인용으로 만든 세션은 뺐습니다.`, "hint"));
+  }
+})();
+</script>
+</body>
+</html>
