@@ -297,7 +297,7 @@ def test_probe_level_must_and_must_not(): ...
 - Consumes: `eval/results/*.json`, DB
 - Produces: `python -m tools.build_portfolio_data` → `portfolio/data.json` `{built_at, testers, sessions, turns, flags_by_kind, versions: [{version, passed, total}]}`
 
-- [ ] **Step 1:** 테스트 1건(결과 파일 2개와 표시 3건이 있는 DB에서 `versions`가 2개, `flags_by_kind` 합이 3)과 구현.
+- [x] **Step 1:** 테스트 1건(결과 파일 2개와 표시 3건이 있는 DB에서 `versions`가 2개, `flags_by_kind` 합이 3)과 구현.
 - [ ] **Step 2:** `infinyte/portfolio-showcase-generator`의 `SKILL.md`를 읽고 구성 중 쓸 만한 것만 메모한다. 설치하거나 스크립트를 실행하지 않는다.
 - [ ] **Step 3:** `frontend-design` 스킬로 `index.html`을 만든다. 순서: 한 줄 소개와 제작일, 캐릭터 설정서 요약, 수정 전후 3건, 버전별 통과율 표, 실사용 요약(표본 수 명시), 탑툰챗 노트 요약, 다른 작업(jinju-hub, LocalHub, 이미지 생성 경험), 작업 방식(설계 문서와 계획 링크, Claude Code와 함께 만들었다는 설명).
 - [ ] **Step 4 (지원자):** 페이지의 모든 문장을 소리 내어 읽고 자기 말로 고친다.
@@ -331,6 +331,7 @@ def test_probe_level_must_and_must_not(): ...
 | 15:55 | Task 6 | 파일 완료(`render.yaml`, `wake.py`, `DEPLOYMENT.md`). 공개 범위 확인: public, 면접 장소·일시 줄 제거, 작성자 Seongjin, Claude 공동 작성자 표기 없음 → 커밋 날짜를 보존한 채 기록 재작성(원래 날짜와 diff 동일 확인). gh 설치, 로그인 대기 |
 | 16:00 | Task 5 | 코드 complete. `pytest` 전체 42 passed. probes 26개(8범주×3+). v1 기준선은 질문지 답·키 대기 |
 | 16:02 | Task 7 Step 1 | complete. `tests/test_export_flags.py` 1 passed. Step 2부터 지원자 대화 대기 |
+| 16:04 | Task 9 Step 1 | complete. `tests/test_portfolio_data.py` 1 passed, 전체 44 passed |
 
 ### Rulings
 
@@ -352,4 +353,5 @@ def test_probe_level_must_and_must_not(): ...
 - Task 5: Ruling: 채점 기준 설정서는 `character/bible.md`(없으면 그 버전 프롬프트) — 버전이 바뀌어도 같은 잣대로 채점 — bible.md를 고치면 이전 버전 점수와 잣대가 달라짐(fix-log에 적을 것).
 - Task 5: Ruling: `rules.yaml`의 AI 패턴은 `AI` 대신 `(?<![A-Za-z])AI(?![A-Za-z])`로 쓴다 — 파이썬에서 한글도 단어 문자라 "AI야"를 ``가 못 잡음 — 없음.
 - Task 6: Ruling: 지원자 지시로 push 전에 기록 재작성(filter-branch, 날짜 보존), 이후 커밋에 Claude 공동 작성자 줄을 넣지 않음 — 지원자 지시 — 없음.
+- Task 9: Ruling: `data.json`에 `replies`, `error_replies`, `flags_by_version`, `note`, 버전별 `runs`·`by_category`를 더하고 `turns`는 사용자 발화 수로 정의, 테스터 이름은 넣지 않음 — 표본 수를 정확히 적고 공개 페이지에 개인 이름이 나가지 않게 — 없음.
 - 계획 대비: Task 6은 지원자 지시대로 push(확인 후) → Step 1 요청 순서.
