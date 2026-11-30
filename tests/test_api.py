@@ -212,4 +212,5 @@ def test_portfolio_page_and_live_numbers_are_served(client):
     assert (data["sessions"], data["turns"], data["testers"]) == (1, 1, 1)
     assert "민지" not in str(data) and data["source"].endswith("(live)")
     assert data["deployed_version"] == "v0-placeholder"
+    assert data["deployed_prompt"] == "v0-placeholder"  # no rating level set in tests
     assert client.get("/portfolio", follow_redirects=False).status_code in (307, 308)
