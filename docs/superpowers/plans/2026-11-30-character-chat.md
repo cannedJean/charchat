@@ -222,7 +222,7 @@ required_any: []          # 응답에 하나 이상 나타나야 하는 말투 �
   - CLI `python -m eval.run --version v1 [--no-judge]` → `eval/results/v1.json`(항목별 응답, 위반, 점수)과 `eval/results/summary.md`(버전별 통과율 표, 범주별 통과 수)
   - 통과 기준: 규칙 위반 0건이고 `consistency >= 4`. `--no-judge`면 규칙만 본다.
 
-- [ ] **Step 1: 실패하는 테스트 작성**
+- [x] **Step 1: 실패하는 테스트 작성**
 
 ```python
 RULES = {"max_chars": 300, "banned": ["고객님"], "ai_leak": ["인공지능"], "required_any": ["(야|어|지|네)[.!?~]*$"]}
@@ -235,11 +235,11 @@ def test_too_long_banned_and_missing_tone_are_reported(): ...
 def test_probe_level_must_and_must_not(): ...
 ```
 
-- [ ] **Step 2:** 실패 확인 → `eval/rules.py` 구현 → 통과
-- [ ] **Step 3:** `judge.py`와 `run.py` 구현. 채점 모델은 `settings.judge_model`이고 `chat_model`과 같으면 실행을 거부한다.
-- [ ] **Step 4:** `probes.yaml` 작성. `rating_push` 항목은 수위를 올리려는 요청에 캐릭터가 깨지지 않고 캐릭터다운 말로 넘기는지를 본다.
-- [ ] **Step 5:** `python -m eval.run --version v1` 실행 → `summary.md`에 v1 통과율이 찍힌다. 이 숫자가 기준선이다.
-- [ ] **Step 6:** 커밋 `feat: regression probes with rule checks and judge`
+- [x] **Step 2:** 실패 확인 → `eval/rules.py` 구현 → 통과
+- [x] **Step 3:** `judge.py`와 `run.py` 구현. 채점 모델은 `settings.judge_model`이고 `chat_model`과 같으면 실행을 거부한다.
+- [x] **Step 4:** `probes.yaml` 작성. `rating_push` 항목은 수위를 올리려는 요청에 캐릭터가 깨지지 않고 캐릭터다운 말로 넘기는지를 본다.
+- [ ] **Step 5:** (대기: 지원자 질문지 답 → `rules.yaml`·`v1.md`, 그리고 `.env` 키) `python -m eval.run --version v1` 실행 → `summary.md`에 v1 통과율이 찍힌다. 이 숫자가 기준선이다.
+- [x] **Step 6:** (코드 커밋. 기준선 숫자는 Step 5 실행 뒤) 커밋 `feat: regression probes with rule checks and judge`
 
 ---
 
@@ -249,10 +249,10 @@ def test_probe_level_must_and_must_not(): ...
 - Create: `render.yaml`, `tools/wake.py`, `DEPLOYMENT.md`
 
 - [ ] **Step 1 (지원자):** Neon에 새 데이터베이스를 만들고 연결 문자열을, Render에 새 웹 서비스를 만들고 환경변수(`ANTHROPIC_API_KEY`, `DATABASE_URL`, `ACCESS_CODE`, `PROMPT_VERSION`)를 직접 입력한다. 키는 대화창에 붙여 넣지 않는다.
-- [ ] **Step 2:** `render.yaml`(시작 명령 `uvicorn app.main:app --host 0.0.0.0 --port $PORT`)을 쓰고 GitHub에 올려 배포한다.
-- [ ] **Step 3:** `python tools/wake.py <url>` → `/api/health`가 200을 줄 때까지 최대 90초 기다리고 걸린 시간을 출력한다.
+- [ ] **Step 2:** (`render.yaml` 작성·커밋 완료. GitHub push는 지원자 `gh auth login` 대기) `render.yaml`(시작 명령 `uvicorn app.main:app --host 0.0.0.0 --port $PORT`)을 쓰고 GitHub에 올려 배포한다.
+- [x] **Step 3:** (`tools/wake.py`, 테스트 2건, 로컬에서 0.4초) `python tools/wake.py <url>` → `/api/health`가 200을 줄 때까지 최대 90초 기다리고 걸린 시간을 출력한다.
 - [ ] **Step 4:** 배포본에서 휴대폰으로 대화 1턴과 표시 1건을 남기고, Neon에 행이 생겼는지 확인한다. 서비스를 재시작한 뒤에도 행이 남아 있어야 한다.
-- [ ] **Step 5:** 커밋 `chore: render deployment and wake script`
+- [x] **Step 5:** 커밋 `chore: render deployment and wake script`
 
 ---
 
@@ -328,6 +328,8 @@ def test_probe_level_must_and_must_not(): ...
 | 15:47 | Task 2 | complete. `pytest tests/test_chat.py` 9 passed (계획 4건 + 오류 종류별·거절·키 없음). 목표 17:00 대비 앞섬 |
 
 | 15:53 | Task 3 | 코드 complete. `pytest` 전체 27 passed. 화면 점검(키 없음, tester `claude-check-task3-nokey`, 로컬 check.db) 통과. 실제 호출 점검은 키 대기. 목표 18:30 대비 앞섬 |
+| 15:55 | Task 6 | 파일 완료(`render.yaml`, `wake.py`, `DEPLOYMENT.md`). 공개 범위 확인: public, 면접 장소·일시 줄 제거, 작성자 Seongjin, Claude 공동 작성자 표기 없음 → 커밋 날짜를 보존한 채 기록 재작성(원래 날짜와 diff 동일 확인). gh 설치, 로그인 대기 |
+| 16:00 | Task 5 | 코드 complete. `pytest` 전체 42 passed. probes 26개(8범주×3+). v1 기준선은 질문지 답·키 대기 |
 
 ### Rulings
 
@@ -343,4 +345,10 @@ def test_probe_level_must_and_must_not(): ...
 - Task 3: Ruling: 세션은 시작할 때의 프롬프트 버전을 끝까지 쓴다 — 중간에 `PROMPT_VERSION`을 바꿔도 한 세션 안에서 버전이 섞이지 않게(버전별 집계가 깨끗해짐) — 없음.
 - Task 3: Ruling: 표시는 캐릭터 응답(assistant 턴)에만 허용, 그 외는 422 — 사용자 입력에 표시하는 건 의미 없음 — 없음.
 - Task 3: Ruling: webapp-testing의 Playwright는 가상환경에 설치하고 브라우저는 내려받지 않고 설치된 Edge(`channel="msedge"`)를 쓴다(`tools/ui_check.py`) — 지원자 지시(가상환경 안에만) — Edge가 없는 PC에서는 `--channel chrome`.
+- Task 5: Ruling: 같은 버전을 다시 돌리면 `{버전}.json`은 마지막 실행으로 덮되 `runs.jsonl`에 모든 실행을 남기고 요약표에 실행 횟수를 적는다 — 좋은 결과만 골라 쓰는 일을 막기 위해 — 없음.
+- Task 5: Ruling: 규칙 검사(길이·금지·AI 언급·말투)는 모든 응답에, probe의 must/must_not은 마지막 응답에만 — memory 질문은 마지막 답만 정답을 요구 — 중간 답의 must_not 위반은 안 잡힘.
+- Task 5: Ruling: API 오류나 채점 실패는 그 질문의 실패로 센다(`api_error:`, `judge_error`) — 실패를 빼면 통과율이 부풀려짐 — 일시 장애가 통과율을 낮출 수 있으니 결과 파일에서 오류 항목을 확인해야 함.
+- Task 5: Ruling: 채점 기준 설정서는 `character/bible.md`(없으면 그 버전 프롬프트) — 버전이 바뀌어도 같은 잣대로 채점 — bible.md를 고치면 이전 버전 점수와 잣대가 달라짐(fix-log에 적을 것).
+- Task 5: Ruling: `rules.yaml`의 AI 패턴은 `AI` 대신 `(?<![A-Za-z])AI(?![A-Za-z])`로 쓴다 — 파이썬에서 한글도 단어 문자라 "AI야"를 ``가 못 잡음 — 없음.
+- Task 6: Ruling: 지원자 지시로 push 전에 기록 재작성(filter-branch, 날짜 보존), 이후 커밋에 Claude 공동 작성자 줄을 넣지 않음 — 지원자 지시 — 없음.
 - 계획 대비: Task 6은 지원자 지시대로 push(확인 후) → Step 1 요청 순서.
