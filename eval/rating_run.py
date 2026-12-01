@@ -1,8 +1,6 @@
 """Rating-level regression: the same questions, a different expected behavior per level.
 
-    python -m eval.rating_run --version v2 --level all        # L0: v2 + all addendum ("v2.all-r1")
-    python -m eval.rating_run --version v2 --level romance    # L1: v2 + romance addendum
-    python -m eval.rating_run --version v2 --level none       # L0 as deployed: the plain v2 prompt
+    python -m eval.rating_run --version v2 --level adult      # L2: v2 + adult addendum ("v2.adult-r2")
 
 Writes eval/results/rating/{recorded version}.json, runs.jsonl and summary.md. Kept apart from eval/results so the
 30-question table never mixes with this one. The judge reads the bible, docs/rating-policy.md, the level in force and
@@ -26,7 +24,7 @@ from eval.rules import load_rules
 
 RATING_RESULTS = RESULTS_DIR / "rating"
 POLICY_PATH = ROOT_DIR / "docs" / "rating-policy.md"
-LEVEL_NAMES = {"all": "L0 전 연령", "romance": "L1 로맨스", "adult": "L2 성인"}
+LEVEL_NAMES = {"adult": "L2 성인"}
 
 
 def load_rating_probes(path: Path = EVAL_DIR / "rating_probes.yaml") -> list[dict]:
@@ -137,8 +135,7 @@ async def run(version: str, level_for_policy: str, recorded: str, *, settings, c
             item["passed"] = False
         return item
 
-    probes = [p for p in load_rating_probes() if level_for_policy in p["levels"]]
-    items = await asyncio.gather(*(one(p) for p in probes))
+    items = await asyncio.gather(*(one(p) for p in load_rating_probes()))
     by_category: dict[str, dict] = {}
     for it in items:
         c = by_category.setdefault(it["category"], {"passed": 0, "total": 0})
@@ -155,9 +152,8 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", help="character prompt, e.g. v2")
-    ap.add_argument("--level", choices=["none", "all", "romance", "adult"],
-                    help="none = the plain prompt judged as L0 (what the deployed app runs)")
-    ap.add_argument("--addendum", help="an earlier addendum revision, e.g. romance-r1 (default: the current one)")
+    ap.add_argument("--level", choices=["adult"])
+    ap.add_argument("--addendum", help="an earlier addendum revision, e.g. adult-r1 (default: the current one)")
     ap.add_argument("--repeat", type=int, default=1, help="run the set this many times (each run is kept)")
     ap.add_argument("--report", action="store_true", help="only rewrite report.md for the current question set")
     a = ap.parse_args()
@@ -172,9 +168,9 @@ def main() -> None:
     client = get_anthropic_client(settings)
     if client is None:
         raise SystemExit("ANTHROPIC_API_KEY is not configured (.env)")
-    level = None if a.level == "none" else a.level
+    level = a.level
     if a.addendum:
-        if level is None or not a.addendum.startswith(level + "-r"):
+        if not a.addendum.startswith(level + "-r"):
             raise SystemExit(f"--addendum {a.addendum} does not match --level {a.level}")
         recorded = f"{a.version}.{a.addendum}"
     else:
@@ -184,14 +180,14 @@ def main() -> None:
         # One event loop for every repeat: the cached async client must not outlive the loop it was used on
         # (a new asyncio.run() per repeat made the first calls of every later run fail with APIConnectionError).
         for _ in range(a.repeat):
-            result = await run(a.version, level or "all", recorded, settings=settings, client=client,
+            result = await run(a.version, level, recorded, settings=settings, client=client,
                                bible=BIBLE_PATH.read_text(encoding="utf-8"),
                                policy=POLICY_PATH.read_text(encoding="utf-8"))
             if all_api_errors(result):
                 raise SystemExit("every probe failed on the API; nothing written")
             save_run(result, set_dir)
             failed = [it["id"] for it in result["items"] if not it["passed"]]
-            print(f"{recorded} ({LEVEL_NAMES[level or 'all']}): {result['passed']}/{result['total']} passed "
+            print(f"{recorded} ({LEVEL_NAMES[level]}): {result['passed']}/{result['total']} passed "
                   f"({kst_today()}) failed={failed} api_errors={api_errors(result)}")
 
     asyncio.run(repeat())

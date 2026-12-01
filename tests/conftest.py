@@ -86,7 +86,8 @@ def make_client(tmp_path):
     def _make(claude=None, **overrides):
         overrides.setdefault("database_url", f"sqlite:///{(tmp_path / 'chat.db').as_posix()}")
         overrides.setdefault("anthropic_api_key", "test-key")
-        overrides.setdefault("prompt_version", "v0-placeholder")
+        overrides.setdefault("prompt_version", "v2")
+        overrides.setdefault("rating_level", None)
         c = TestClient(create_app(Settings(_env_file=None, **overrides), claude_client=claude),
                        raise_server_exceptions=False)
         c.__enter__()

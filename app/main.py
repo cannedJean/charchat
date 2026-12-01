@@ -204,7 +204,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
         data["source"] = f"{request.app.state.db_engine.dialect.name} (live)"
         data["deployed_version"] = s.prompt_version
         data["deployed_rating"] = s.rating_level
-        data["deployed_prompt"] = s.effective_prompt_version  # what new chats are recorded as, e.g. "v2.all-r3"
+        data["deployed_prompt"] = s.effective_prompt_version  # what new chats are recorded as, e.g. "v2.adult-r2"
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
     @app.get("/portfolio", include_in_schema=False)

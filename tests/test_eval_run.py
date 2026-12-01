@@ -37,7 +37,7 @@ async def test_judge_sends_bible_conversation_and_reply_to_judge_model():
 
 
 async def test_run_probes_counts_pass_and_fail_by_category(settings):
-    result = await run_probes("v0-placeholder", PROBES, RULES, settings=settings, chat_client=FakeClaude("왔어?"),
+    result = await run_probes("v2", PROBES, RULES, settings=settings, chat_client=FakeClaude("왔어?"),
                               judge_client=None, bible="")
     assert (result["passed"], result["total"]) == (1, 2)
     assert result["by_category"] == {"noise": {"passed": 1, "total": 1}, "memory": {"passed": 0, "total": 1}}
@@ -46,14 +46,14 @@ async def test_run_probes_counts_pass_and_fail_by_category(settings):
 
 
 async def test_run_probes_needs_judge_score_of_4(settings):
-    result = await run_probes("v0-placeholder", PROBES[:1], RULES, settings=settings,
+    result = await run_probes("v2", PROBES[:1], RULES, settings=settings,
                               chat_client=FakeClaude("왔어?"), judge_client=FakeJudgeClient(score=3), bible="b")
     item = result["items"][0]
     assert item["consistency"] == 3 and item["passed"] is False and result["judged"] is True
 
 
 async def test_api_error_fails_the_probe(settings, failing_client):
-    result = await run_probes("v0-placeholder", PROBES[:1], RULES, settings=settings, chat_client=failing_client,
+    result = await run_probes("v2", PROBES[:1], RULES, settings=settings, chat_client=failing_client,
                               judge_client=None, bible="")
     assert result["passed"] == 0 and result["items"][0]["violations"][0].startswith("api_error:")
 

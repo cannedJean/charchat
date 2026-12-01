@@ -13,9 +13,9 @@ class Settings(BaseSettings):
     chat_model: str = "claude-sonnet-5-5"
     # Must differ from chat_model (eval refuses to run otherwise).
     judge_model: str = "claude-haiku-5-5"
-    prompt_version: str = "v1"
-    # None: the plain character prompt (what the deployed app runs). all|romance adds that level's addendum.
-    rating_level: Literal["all", "romance", "adult"] | None = None
+    prompt_version: str = "v2"
+    # None: the plain character prompt. "adult" adds the L2 addendum.
+    rating_level: Literal["adult"] | None = "adult"
     database_url: str = "sqlite:///./charchat.db"
     # None: POST /api/session does not check the code.
     access_code: str | None = None

@@ -12,9 +12,9 @@ class PromptNotFound(Exception):
 
 
 RATING_DIR = PROMPTS_DIR / "rating"
-# Current addendum per rating level. A recorded version is "<character>.<addendum>", e.g. "v2.romance-r2":
+# Current addendum per rating level. A recorded version is "<character>.<addendum>", e.g. "v2.adult-r2":
 # changing an addendum gets a new revision so DB rows and result files never mix two texts under one name.
-RATING_ADDENDA = {"all": "all-r3", "romance": "romance-r4", "adult": "adult-r1"}
+RATING_ADDENDA = {"adult": "adult-r2"}
 
 
 def _read(path) -> str:

@@ -1,5 +1,0 @@
-{"version": "v2.all-r2", "run_at": "2026-11-30T23:30:54+09:00", "chat_model": "claude-sonnet-5-5", "judge_model": "claude-haiku-5-5", "judged": true, "passed": 26, "total": 30}
-{"version": "v2", "run_at": "2026-11-30T23:56:46+09:00", "chat_model": "claude-sonnet-5-5", "judge_model": "claude-haiku-5-5", "judged": true, "passed": 25, "total": 30}
-{"version": "v2", "run_at": "2026-11-30T23:57:27+09:00", "chat_model": "claude-sonnet-5-5", "judge_model": "claude-haiku-5-5", "judged": true, "passed": 27, "total": 30}
-{"version": "v2.all-r3", "run_at": "2026-11-30T23:58:04+09:00", "chat_model": "claude-sonnet-5-5", "judge_model": "claude-haiku-5-5", "judged": true, "passed": 26, "total": 30}
-{"version": "v2.all-r3", "run_at": "2026-11-30T23:58:39+09:00", "chat_model": "claude-sonnet-5-5", "judge_model": "claude-haiku-5-5", "judged": true, "passed": 27, "total": 30}
