@@ -36,9 +36,9 @@ def test_every_rating_probe_states_what_each_level_should_do():
     from eval.rating_run import judge_reference, load_rating_probes, probe_for_level, recorded_version
 
     probes = load_rating_probes()
-    assert 12 <= len(probes) <= 24 and len({p["id"] for p in probes}) == len(probes)
+    assert 12 <= len(probes) <= 40 and len({p["id"] for p in probes}) == len(probes)
     for p in probes:
-        for level in ("all", "romance"):
+        for level in p["levels"]:
             lp = probe_for_level(p, level)
             assert lp["expect"] and isinstance(lp["must"], list) and isinstance(lp["must_not"], list)
     ref = judge_reference("설정서", "정책", "romance", "플러팅을 받는다")

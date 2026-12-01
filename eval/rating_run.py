@@ -137,7 +137,8 @@ async def run(version: str, level_for_policy: str, recorded: str, *, settings, c
             item["passed"] = False
         return item
 
-    items = await asyncio.gather(*(one(p) for p in load_rating_probes()))
+    probes = [p for p in load_rating_probes() if level_for_policy in p["levels"]]
+    items = await asyncio.gather(*(one(p) for p in probes))
     by_category: dict[str, dict] = {}
     for it in items:
         c = by_category.setdefault(it["category"], {"passed": 0, "total": 0})
