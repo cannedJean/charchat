@@ -1,6 +1,5 @@
 """HTTP API and the single-page chat screen, served by one FastAPI app."""
 import logging
-import secrets
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -27,7 +26,6 @@ FlagKind = Literal["tone", "lore", "ai_leak", "repeat", "refusal", "other"]  # s
 
 
 class SessionCreate(BaseModel):
-    code: str | None = None
     tester: str | None = Field(None, max_length=50)
 
 
@@ -98,10 +96,6 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
     @app.post("/api/session", response_model=SessionCreated)
     def start_session(request: Request, body: SessionCreate, db: Session = Depends(get_db)):
         s: Settings = request.app.state.settings
-        if s.access_code is not None and not secrets.compare_digest(
-            (body.code or "").strip().encode(), s.access_code.encode()
-        ):
-            raise HTTPException(status_code=401, detail="접속 코드가 맞지 않아요.")
         if not prompt_exists(s.effective_prompt_version):
             logger.error("prompt version not found: %s", s.effective_prompt_version)
             raise HTTPException(status_code=503, detail="캐릭터 설정을 불러오지 못했어요.")
@@ -151,7 +145,7 @@ def create_app(settings: Settings | None = None, claude_client=None) -> FastAPI:
             await run_in_threadpool(db.rollback)
             logger.warning("db read/log failed before reply (session=%s): %s", body.session_id, type(exc).__name__)
             if body.session_id not in known:
-                # Cannot tell whether this session was ever issued: no Claude call past the access-code gate.
+                # Cannot tell whether this session was ever issued: no Claude call for an unissued session.
                 return ChatReply(turn_id=None, text=FALLBACK_TEXT, fallback=True)
         # Release the pooled connection while Claude answers (up to the API timeout).
         await run_in_threadpool(db.close)

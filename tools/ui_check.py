@@ -3,7 +3,7 @@
 Starts a session as tester `claude-check-<label>`, sends one message, flags the reply once, and checks that a
 360 px wide screen has no horizontal scroll. The session is a check session: reports leave it out.
 
-    python -m tools.ui_check http://127.0.0.1:8765 --label task3 [--code CODE] [--shots DIR]
+    python -m tools.ui_check http://127.0.0.1:8765 --label task3 [--shots DIR]
 """
 import argparse
 import sys
@@ -12,16 +12,16 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def run(url: str, label: str, code: str | None, shots: Path, channel: str) -> int:
+def run(url: str, label: str, shots: Path, channel: str) -> int:
     shots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, channel=channel)
         page = browser.new_page(viewport={"width": 360, "height": 740})
         page.goto(url)
         page.wait_for_load_state("networkidle")
+        page.check("#adult-ok")
+        page.click(".nick summary")
         page.fill("#tester", f"claude-check-{label}")
-        if code:
-            page.fill("#code", code)
         page.click("#start-btn")
         page.wait_for_selector("#composer:not([hidden])", timeout=90_000)
         page.fill("#message", "안녕, 오늘 뭐 했어?")
@@ -51,11 +51,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
     ap.add_argument("--label", required=True)
-    ap.add_argument("--code")
     ap.add_argument("--shots", type=Path, default=Path("tools/.shots"))
     ap.add_argument("--channel", default="msedge", help="installed browser to drive (no browser download)")
     a = ap.parse_args()
-    sys.exit(run(a.url.rstrip("/"), a.label, a.code, a.shots, a.channel))
+    sys.exit(run(a.url.rstrip("/"), a.label, a.shots, a.channel))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,5 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
-      - key: ACCESS_CODE
-        sync: false
       - key: PROMPT_VERSION
         sync: false

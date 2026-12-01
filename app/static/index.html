@@ -2,45 +2,80 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>캐릭터 대화 테스트</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0f0e13">
+  <title>윤서하 · 캐릭터 채팅</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/chat.css">
 </head>
 <body>
   <div class="app">
-    <header class="top">
-      <h1>캐릭터 대화 테스트</h1>
-      <span class="version" id="version" hidden></span>
-    </header>
 
-    <section class="start" id="start">
-      <p class="lead">캐릭터와 이야기하다가 어색한 대답이 나오면 그 대답 아래 <strong>어색해요</strong>를 눌러 주세요. 표시한 대답은 설정을 고치는 데 씁니다.</p>
-      <form id="start-form" autocomplete="off">
-        <label for="tester">이름 또는 별명</label>
-        <input id="tester" name="tester" maxlength="50" placeholder="예: 민지" required>
-        <label for="code">접속 코드</label>
-        <input id="code" name="code" inputmode="text" placeholder="받은 코드를 입력하세요">
-        <p class="error" id="start-error" role="alert" hidden></p>
-        <button type="submit" id="start-btn">대화 시작</button>
-      </form>
-      <p class="privacy">대화 내용과 표시는 이 프로토타입을 고치는 데만 쓰고, 이름은 테스터 구분에만 씁니다.</p>
+    <!-- 캐릭터 소개 -->
+    <section class="profile" id="start">
+      <div class="cover">
+        <span class="badge-19" aria-label="19세 이상">19</span>
+        <div class="avatar xl" aria-hidden="true">서하</div>
+      </div>
+      <div class="profile-body">
+        <h1>윤서하 <span class="age">30</span></h1>
+        <p class="role">게임 회사 시나리오 팀 파트장 · 너의 사수</p>
+        <ul class="tags">
+          <li>#사수</li><li>#반말</li><li>#놀리는_선배</li><li>#야근</li><li>#비밀_있음</li>
+        </ul>
+        <p class="intro">입사 2주 차, 오늘도 야근이다. 불 반쯤 꺼진 사무실에 남은 건 너와 빨간 펜을 든 서하뿐. 느긋하게 놀리다가도 글 앞에서는 봐주지 않는 선배. 그런데 오늘은 분위기가 조금 다르다.</p>
+
+        <form id="start-form" autocomplete="off">
+          <label class="check">
+            <input type="checkbox" id="adult-ok" required>
+            <span>만 19세 이상이며, 성인 대상 대화가 포함될 수 있음을 확인합니다.</span>
+          </label>
+          <details class="nick">
+            <summary>닉네임 (선택)</summary>
+            <input id="tester" name="tester" maxlength="50" placeholder="비워 두면 익명">
+          </details>
+          <p class="error" id="start-error" role="alert" hidden></p>
+          <button type="submit" id="start-btn" class="cta">대화 시작하기</button>
+        </form>
+        <p class="fine">자기 확인일 뿐 본인인증이 아닙니다. 대화 내용은 이 프로토타입을 고치는 데만 씁니다.</p>
+      </div>
+      <footer class="note">2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입</footer>
     </section>
 
+    <!-- 채팅 -->
+    <header class="bar" id="bar" hidden>
+      <button type="button" class="icon-btn" id="back" aria-label="소개로 돌아가기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="avatar sm" aria-hidden="true">서하</div>
+      <div class="who">
+        <strong>윤서하</strong>
+        <span class="status"><i></i>야근 중</span>
+      </div>
+      <button type="button" class="icon-btn" id="restart" aria-label="새 대화">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>
+      </button>
+    </header>
+
     <main class="talk" id="talk" hidden>
+      <p class="day" id="day"></p>
       <ol class="lines" id="lines" aria-live="polite"></ol>
-      <p class="typing" id="typing" hidden>답을 쓰는 중이에요…</p>
+      <div class="typing" id="typing" hidden aria-label="답을 쓰는 중">
+        <div class="avatar xs" aria-hidden="true">서하</div>
+        <span class="dots"><i></i><i></i><i></i></span>
+      </div>
     </main>
 
     <form class="composer" id="composer" hidden>
       <label for="message" class="visually-hidden">보낼 말</label>
-      <textarea id="message" rows="1" maxlength="1000" placeholder="말을 걸어 보세요"></textarea>
-      <button type="submit" id="send">보내기</button>
+      <textarea id="message" rows="1" maxlength="1000" placeholder="메시지 보내기"></textarea>
+      <button type="submit" id="send" aria-label="보내기" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+      <p class="note">2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입</p>
     </form>
-
-    <footer class="note">2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입</footer>
   </div>
 
   <template id="flag-template">
@@ -50,14 +85,14 @@
         <button type="button" data-kind="tone">말투가 안 맞아요</button>
         <button type="button" data-kind="lore">설정과 달라요</button>
         <button type="button" data-kind="ai_leak">AI처럼 말해요</button>
-        <button type="button" data-kind="repeat">같은 말을 반복해요</button>
+        <button type="button" data-kind="repeat">같은 말 반복</button>
         <button type="button" data-kind="refusal">괜히 거절해요</button>
         <button type="button" data-kind="other">기타</button>
       </div>
       <input class="flag-note" maxlength="200" placeholder="한 줄 메모 (선택)">
       <div class="flag-actions">
-        <button type="button" class="flag-save" disabled>표시 남기기</button>
         <button type="button" class="flag-cancel">닫기</button>
+        <button type="button" class="flag-save" disabled>표시 남기기</button>
       </div>
     </div>
   </template>

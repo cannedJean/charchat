@@ -6,8 +6,8 @@ from app.db import Turn
 from tests.conftest import FakeClaude
 
 
-def _start(client, tester="claude-check-pytest", code=None) -> str:
-    r = client.post("/api/session", json={"code": code, "tester": tester})
+def _start(client, tester="claude-check-pytest") -> str:
+    r = client.post("/api/session", json={"tester": tester})
     assert r.status_code == 200, r.text
     return r.json()["session_id"]
 
@@ -18,10 +18,8 @@ def test_health_reports_prompt_version(client):
     }
 
 
-def test_wrong_access_code_is_401(make_client, fake_client):
-    c = make_client(claude=fake_client, access_code="tteok")
-    assert c.post("/api/session", json={"code": "wrong", "tester": "x"}).status_code == 401
-    assert c.post("/api/session", json={"code": "tteok", "tester": "x"}).status_code == 200
+def test_a_session_starts_without_any_code(client):
+    assert client.post("/api/session", json={}).status_code == 200
 
 
 def test_chat_logs_user_and_assistant_turns(client):
@@ -93,7 +91,7 @@ def test_db_down_and_unknown_session_gets_notice_without_api_call(make_client, f
     _break_db(c, tmp_path)
     r = c.post("/api/chat", json={"session_id": "never-issued", "message": "안녕"})
     assert r.status_code == 200 and r.json()["text"] == FALLBACK_TEXT and r.json()["fallback"] is True
-    assert fake_client.calls == []  # the access-code gate cannot be skipped during an outage
+    assert fake_client.calls == []  # an unissued session never reaches Claude during an outage
 
 
 def test_db_session_is_released_while_claude_answers(make_client):
@@ -128,14 +126,9 @@ def test_db_session_is_released_while_claude_answers(make_client):
 def test_missing_prompt_version_blocks_session_start(make_client, fake_client):
     c = make_client(claude=fake_client, prompt_version="v404")
     assert c.get("/api/health").json()["prompt_found"] is False
-    assert c.post("/api/session", json={"code": None, "tester": "claude-check-x"}).status_code == 503
+    assert c.post("/api/session", json={"tester": "claude-check-x"}).status_code == 503
     with c.app.state.session_factory() as db:
         assert db.scalars(select(Turn)).all() == []
-
-
-def test_access_code_ignores_surrounding_spaces_in_settings(make_client, fake_client):
-    c = make_client(claude=fake_client, access_code=" tteok \n")
-    assert c.post("/api/session", json={"code": "tteok", "tester": "x"}).status_code == 200
 
 
 def test_history_does_not_leak_between_sessions(client, fake_client):

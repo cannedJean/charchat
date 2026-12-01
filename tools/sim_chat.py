@@ -155,7 +155,7 @@ def cmd_run(a) -> None:
     from app.main import create_app
 
     base = get_settings()
-    settings = base.model_copy(update={"database_url": SIM_DB, "access_code": None, "prompt_version": a.version})
+    settings = base.model_copy(update={"database_url": SIM_DB, "prompt_version": a.version})
     with TestClient(create_app(settings)) as http:
         out = run_scenario(http, _simulator(_sim_client(base), base.judge_model), a.scenario,
                            SCENARIOS[a.scenario], f"{TESTER_PREFIX}-{a.version}-{a.scenario}{a.tag}")

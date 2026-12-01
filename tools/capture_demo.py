@@ -8,8 +8,8 @@ real reply, and saves:
     portfolio/demo/demo-390.webm        screen recording, only with --video (Playwright then needs its own ffmpeg,
                                         downloaded outside the venv; the default run downloads nothing)
 
-    python -m tools.capture_demo https://charchat-348s.onrender.com --code CODE     # deployed app
-    python -m tools.capture_demo http://127.0.0.1:8766                              # local app, no access code
+    python -m tools.capture_demo https://charchat-348s.onrender.com     # deployed app
+    python -m tools.capture_demo http://127.0.0.1:8766                  # local app
 """
 import argparse
 import shutil
@@ -29,7 +29,7 @@ MESSAGES = [
 SIZE = {"width": 390, "height": 844}
 
 
-def capture(url: str, label: str, code: str | None, channel: str, out_dir: Path, video: bool = False) -> list[str]:
+def capture(url: str, label: str, channel: str, out_dir: Path, video: bool = False) -> list[str]:
     img_dir, demo_dir = out_dir / "img", out_dir / "demo"
     img_dir.mkdir(parents=True, exist_ok=True)
     demo_dir.mkdir(parents=True, exist_ok=True)
@@ -41,9 +41,9 @@ def capture(url: str, label: str, code: str | None, channel: str, out_dir: Path,
         page = context.new_page()
         page.goto(url)
         page.wait_for_load_state("networkidle")
+        page.check("#adult-ok")
+        page.click(".nick summary")
         page.fill("#tester", f"claude-check-{label}")
-        if code:
-            page.fill("#code", code)
         page.click("#start-btn")
         page.wait_for_selector("#composer:not([hidden])", timeout=90_000)
         page.wait_for_timeout(1200)
@@ -71,13 +71,12 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
-    ap.add_argument("--code")
     ap.add_argument("--label", default="portfolio-shot")
     ap.add_argument("--channel", default="msedge", help="installed browser to drive (no browser download)")
     ap.add_argument("--out", type=Path, default=ROOT_DIR / "portfolio")
     ap.add_argument("--video", action="store_true", help="also record the screen (needs `playwright install ffmpeg`)")
     a = ap.parse_args()
-    for i, r in enumerate(capture(a.url.rstrip("/"), a.label, a.code, a.channel, a.out, a.video), start=1):
+    for i, r in enumerate(capture(a.url.rstrip("/"), a.label, a.channel, a.out, a.video), start=1):
         print(f"reply {i}: {r}")
     print(f"saved {a.out / 'img'} and {a.out / 'demo'}")
 

@@ -17,8 +17,6 @@ class Settings(BaseSettings):
     # None: the plain character prompt. "adult" adds the L2 addendum.
     rating_level: Literal["adult"] | None = "adult"
     database_url: str = "sqlite:///./charchat.db"
-    # None: POST /api/session does not check the code.
-    access_code: str | None = None
     portfolio_owner: str | None = None  # your own tester name(s), comma separated: counted apart on /portfolio
     # Process-wide Claude calls per KST day; beyond it chat answers with BUDGET_TEXT.
     daily_call_limit: int = 400
@@ -44,13 +42,6 @@ class Settings(BaseSettings):
             return None
         if isinstance(v, SecretStr) and not v.get_secret_value().strip():
             return None
-        return v
-
-    @field_validator("access_code", mode="before")
-    @classmethod
-    def _blank_code_is_unset(cls, v):
-        if isinstance(v, str):
-            return v.strip() or None  # a pasted dashboard value with a trailing space must still match
         return v
 
 
