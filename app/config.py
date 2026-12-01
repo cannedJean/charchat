@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     judge_model: str = "claude-haiku-5-5"
     prompt_version: str = "v1"
     # None: the plain character prompt (what the deployed app runs). all|romance adds that level's addendum.
-    rating_level: Literal["all", "romance"] | None = None
+    rating_level: Literal["all", "romance", "adult"] | None = None
     database_url: str = "sqlite:///./charchat.db"
     # None: POST /api/session does not check the code.
     access_code: str | None = None

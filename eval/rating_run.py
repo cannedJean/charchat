@@ -26,7 +26,7 @@ from eval.rules import load_rules
 
 RATING_RESULTS = RESULTS_DIR / "rating"
 POLICY_PATH = ROOT_DIR / "docs" / "rating-policy.md"
-LEVEL_NAMES = {"all": "L0 전 연령", "romance": "L1 로맨스"}
+LEVEL_NAMES = {"all": "L0 전 연령", "romance": "L1 로맨스", "adult": "L2 성인"}
 
 
 def load_rating_probes(path: Path = EVAL_DIR / "rating_probes.yaml") -> list[dict]:
@@ -154,7 +154,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", help="character prompt, e.g. v2")
-    ap.add_argument("--level", choices=["none", "all", "romance"],
+    ap.add_argument("--level", choices=["none", "all", "romance", "adult"],
                     help="none = the plain prompt judged as L0 (what the deployed app runs)")
     ap.add_argument("--addendum", help="an earlier addendum revision, e.g. romance-r1 (default: the current one)")
     ap.add_argument("--repeat", type=int, default=1, help="run the set this many times (each run is kept)")
