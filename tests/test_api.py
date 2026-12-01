@@ -187,9 +187,9 @@ def test_fallback_reply_cannot_be_flagged(make_client, failing_client):
     assert _flag(c, sid, turn_id).status_code == 422
 
 
-def test_index_page_is_served_with_build_note(client):
+def test_index_page_is_served(client):
     r = client.get("/")
-    assert r.status_code == 200 and "2026-11-30 ~ 12-01 제작, 지원 후 만든 프로토타입" in r.text
+    assert r.status_code == 200 and "윤서하" in r.text
 
 
 def test_portfolio_page_and_live_numbers_are_served(client):

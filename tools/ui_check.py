@@ -37,12 +37,10 @@ def run(url: str, label: str, shots: Path, channel: str) -> int:
         page.wait_for_selector(".flag-done", timeout=30_000)
         page.screenshot(path=str(shots / "flagged-360.png"), full_page=True)
         overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        build_note = page.locator("footer.note").inner_text()
         browser.close()
     print(f"reply: {reply}")
     print(f"flag saved: yes")
     print(f"horizontal overflow at 360px: {overflow}px")
-    print(f"footer: {build_note}")
     return 0 if overflow <= 0 else 1
 
 
